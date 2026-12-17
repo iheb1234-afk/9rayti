@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9rayti — vidéo de démonstration</title>
+<meta name="description" content="Démo technique de 9rayti : le front Angular, l'API NestJS et la base PostgreSQL en action, requête par requête.">
+<meta property="og:title" content="9rayti — vidéo de démonstration">
+<meta property="og:description" content="Le front Angular, l'API NestJS et la base PostgreSQL en action, requête par requête.">
+<meta property="og:image" content="poster.jpg">
+<style>
+  :root { --bleu: #0d4f9c; --nuit: #0b1a33; --soleil: #e9b23a; --fond: #f7f4ec; --texte: #22252b; --gris: #5f5a4c; --trait: #e2dccd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--fond); color: var(--texte); line-height: 1.55; }
+  header { background: var(--nuit); color: #fff; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 700; font-size: 22px; }
+  .logo svg { width: 26px; height: 26px; }
+  .bar nav a { color: #c9d6ea; text-decoration: none; margin-left: 18px; font-size: 15px; }
+  .bar nav a:hover { color: #fff; }
+  .hero { padding: 18px 0 26px; }
+  .kicker { display: inline-block; font-size: 13px; font-weight: 600; color: var(--nuit); background: var(--soleil); padding: 2px 10px; border-radius: 10px; }
+  h1 { margin: 10px 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.15; }
+  .hero p { margin: 0; color: #c9d6ea; font-size: 17px; }
+  .player { margin-top: -6px; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(11, 26, 51, 0.55); }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  main { padding: 26px 0 40px; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; margin-top: 26px; }
+  h2 { font-size: 20px; margin: 0 0 10px; color: #0b3c78; }
+  ol.chap { list-style: none; margin: 0; padding: 0; border: 1px solid var(--trait); border-radius: 10px; background: #fff; }
+  ol.chap li + li { border-top: 1px solid var(--trait); }
+  ol.chap button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 58px 1fr; gap: 8px; width: 100%; padding: 9px 14px; }
+  ol.chap button:hover, ol.chap button:focus-visible { background: #eef3fa; outline: none; }
+  ol.chap .t { font-variant-numeric: tabular-nums; color: var(--bleu); font-weight: 600; }
+  ol.chap .d { display: block; font-size: 14px; color: var(--gris); }
+  ol.chap li.on button { background: #fdf3dc; }
+  ul.points { margin: 0; padding-left: 18px; }
+  ul.points li { margin-bottom: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .links a { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; background: var(--bleu); color: #fff; }
+  .links a.ghost { background: #fff; color: var(--bleu); border: 1.5px solid var(--bleu); }
+  footer { border-top: 1px solid var(--trait); padding: 18px 0 30px; font-size: 14px; color: var(--gris); }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .bar nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="../"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 96 V44 A42 42 0 0 1 92 44 V96 Z" fill="#3d8bfd"/><text x="50" y="80" text-anchor="middle" font-size="62" font-weight="700" font-family="system-ui, sans-serif" fill="#fff">9</text></svg>rayti</a>
+    <nav><a href="../">Démo en ligne</a><a href="https://github.com/iheb1234-afk/9rayti">Code source</a></nav>
+  </div>
+  <div class="wrap hero">
+    <span class="kicker">Vidéo de démonstration · 2 min 51 s</span>
+    <h1>Le front, l'API et la base de données en action</h1>
+    <p>Chaque clic dans l'appli Angular, la requête envoyée à l'API NestJS, le SQL exécuté et les lignes écrites dans PostgreSQL, en direct.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="player">
+    <video id="v" controls playsinline preload="metadata" poster="poster.jpg">
+      <source src="9rayti-demo.mp4" type="video/mp4">
+      Votre navigateur ne lit pas cette vidéo : <a href="9rayti-demo.mp4">la télécharger (MP4)</a>.
+    </video>
+  </div>
+
+  <div class="grid">
+    <section>
+      <h2>Chapitres</h2>
+      <ol class="chap" id="chap">
+        <li><button data-t="0"><span class="t">0:00</span><span>Introduction<span class="d">Angular 20 ↔ NestJS 11 ↔ PostgreSQL 16</span></span></button></li>
+        <li><button data-t="6"><span class="t">0:06</span><span>Accueil : Angular interroge l'API<span class="d">requêtes GET, chiffres calculés en base</span></span></button></li>
+        <li><button data-t="17"><span class="t">0:17</span><span>Recherche d'un tuteur<span class="d">jointures SQL, moyenne bayésienne des avis</span></span></button></li>
+        <li><button data-t="28"><span class="t">0:28</span><span>Profil et connexion<span class="d">mot de passe haché (bcrypt), jeton JWT</span></span></button></li>
+        <li><button data-t="47"><span class="t">0:47</span><span>Réservation : une transaction<span class="d">créneau verrouillé (FOR UPDATE), pas de double réservation</span></span></button></li>
+        <li><button data-t="61"><span class="t">1:01</span><span>Messagerie : coordonnées masquées<span class="d">masquage côté serveur, avant l'écriture en base</span></span></button></li>
+        <li><button data-t="77"><span class="t">1:17</span><span>Côté tuteur, en temps réel<span class="d">Server-Sent Events, acceptation d'une demande</span></span></button></li>
+        <li><button data-t="110"><span class="t">1:50</span><span>Revenus du tuteur<span class="d">agrégation des cours par semaine</span></span></button></li>
+        <li><button data-t="120"><span class="t">2:00</span><span>Administration<span class="d">COUNT … GROUP BY, remboursement en crédits</span></span></button></li>
+        <li><button data-t="154"><span class="t">2:34</span><span>API documentée, base en 16 tables<span class="d">Swagger (OpenAPI), entités TypeORM</span></span></button></li>
+      </ol>
+    </section>
+    <section>
+      <h2>Ce que montre la vidéo</h2>
+      <ul class="points">
+        <li>À gauche, l'appli 9rayti dans le navigateur ; à droite, ce qui se passe derrière chaque clic.</li>
+        <li><b>Requêtes HTTP</b> : chaque appel d'Angular à l'API REST, avec sa réponse et sa durée.</li>
+        <li><b>SQL exécuté</b> : les requêtes que NestJS (TypeORM) envoie réellement à PostgreSQL, transactions comprises.</li>
+        <li><b>Dans la base</b> : les lignes lues ou écrites, relues directement dans PostgreSQL.</li>
+        <li>Enregistrée avec la vraie API et une base PostgreSQL locale, sur les données de démonstration. Sous-titres en français dans l'image.</li>
+      </ul>
+      <div class="links">
+        <a href="../">Essayer la démo en ligne</a>
+        <a class="ghost" href="https://github.com/iheb1234-afk/9rayti">Voir le code source</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Groupe 9rayti — Iheb Attia · SUP'COM · Projet Web, encadré par Dr. Maroua Nouioua · décembre 2026</div>
+</footer>
+
+<script>
+  const v = document.getElementById('v');
+  const items = [...document.querySelectorAll('#chap li')];
+  items.forEach((li) => li.querySelector('button').addEventListener('click', (e) => {
+    v.currentTime = Number(e.currentTarget.dataset.t);
+    v.play();
+  }));
+  v.addEventListener('timeupdate', () => {
+    let cur = 0;
+    items.forEach((li, i) => { if (v.currentTime >= Number(li.querySelector('button').dataset.t)) cur = i; });
+    items.forEach((li, i) => li.classList.toggle('on', i === cur));
+  });
+</script>
+</body>
+</html>
