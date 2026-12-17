@@ -18,6 +18,7 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { LangService } from './core/i18n/lang.service';
+import { viewTransitionsSupported } from './core/motion/motion';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
 import { lazyDemoInterceptor } from './demo/lazy-demo.interceptor';
 
@@ -30,17 +31,22 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
-      // Transitions animées entre les pages (API View Transitions du navigateur).
-      // Filet de sécurité : si le navigateur ne démarre pas la transition à temps (vu sous
-      // WebKit), on la saute ; la page change quand même, sans animation.
-      withViewTransitions({
-        skipInitialTransition: true,
-        onViewTransitionCreated: ({ transition }) => {
-          const timer = setTimeout(() => transition.skipTransition(), 800);
-          const clear = () => clearTimeout(timer);
-          transition.updateCallbackDone.then(clear, clear);
-        },
-      }),
+      // Transitions animées entre les pages (API View Transitions du navigateur), sauf sous
+      // WebKit où elles peuvent bloquer la navigation (voir viewTransitionsSupported).
+      // Filet de sécurité : si la transition ne démarre pas à temps, on la saute ; la page
+      // change quand même, sans animation.
+      ...(viewTransitionsSupported()
+        ? [
+            withViewTransitions({
+              skipInitialTransition: true,
+              onViewTransitionCreated: ({ transition }) => {
+                const timer = setTimeout(() => transition.skipTransition(), 800);
+                const clear = () => clearTimeout(timer);
+                transition.updateCallbackDone.then(clear, clear);
+              },
+            }),
+          ]
+        : []),
     ),
     provideHttpClient(
       withFetch(),
