@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
-import { reducedMotion } from '../motion/motion';
+import { reducedMotion, viewTransitionsSupported } from '../motion/motion';
 
 export type Theme = 'light' | 'dark';
 const KEY = '9rayti.theme';
@@ -23,7 +23,7 @@ export class ThemeService {
     const doc = this.doc as Document & {
       startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
     };
-    if (!doc.startViewTransition || reducedMotion()) return apply();
+    if (!doc.startViewTransition || !viewTransitionsSupported() || reducedMotion()) return apply();
 
     const x = event?.clientX ?? innerWidth - 40;
     const y = event?.clientY ?? 30;

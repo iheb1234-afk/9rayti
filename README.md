@@ -8,6 +8,7 @@ Groupe 9rayti : Iheb Attia.
 | | |
 |---|---|
 | **Démo en ligne** (sans installation, données simulées dans le navigateur) | https://iheb1234-afk.github.io/9rayti/ |
+| **Vidéo de démonstration** (2 min 51 s) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
 | **Code** | https://github.com/iheb1234-afk/9rayti |
 | **Suivi des tâches** | [Issues](https://github.com/iheb1234-afk/9rayti/issues?q=is%3Aissue), jalons [« Objectif 3 »](https://github.com/iheb1234-afk/9rayti/milestone/1) et [« Objectif 4 »](https://github.com/iheb1234-afk/9rayti/milestone/2) |
 | **Vidéo des animations** (42 s) | [docs/9rayti-animations.mp4](docs/9rayti-animations.mp4) |
@@ -58,6 +59,8 @@ npm run db:local          # télécharge et démarre un PostgreSQL embarqué (do
 cd backend
 npm run start:dev         # crée les tables et les données de démonstration au premier démarrage
 ```
+
+> Pour voir chaque requête SQL envoyée à PostgreSQL : `DB_LOGGING=true npm run start:dev` (c'est ce journal qu'affiche la [vidéo de démonstration](https://iheb1234-afk.github.io/9rayti/video/)).
 
 **Terminal 3 — application Angular** (port 4200)
 

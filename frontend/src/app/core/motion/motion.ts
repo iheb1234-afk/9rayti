@@ -8,6 +8,19 @@ export function reducedMotion(): boolean {
   );
 }
 
+/**
+ * Transitions de vue (API View Transitions) utilisables ? Pas sous WebKit (Safari et tous les
+ * navigateurs d'iPhone) : la transition y lance parfois sa mise à jour trop tard, ou jamais
+ * (constaté dans les tests sous WebKit), et la navigation ou le changement de thème restent
+ * bloqués. Là, le changement se fait sans animation.
+ */
+export function viewTransitionsSupported(): boolean {
+  if (typeof document === 'undefined' || !('startViewTransition' in document)) return false;
+  const ua = navigator.userAgent;
+  const webkitOnly = /AppleWebKit/.test(ua) && !/Chrome\/|Chromium\//.test(ua);
+  return !webkitOnly;
+}
+
 export interface GsapKit {
   gsap: typeof import('gsap').gsap;
   ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger;

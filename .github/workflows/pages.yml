@@ -34,6 +34,8 @@ jobs:
             mkdir -p "$r" && cp index.html "$r/index.html"
           done
           touch .nojekyll
+      - name: Page de la vidéo de démonstration (/9rayti/video/)
+        run: mkdir -p dist/frontend/browser/video && cp ../docs/video/* dist/frontend/browser/video/
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
