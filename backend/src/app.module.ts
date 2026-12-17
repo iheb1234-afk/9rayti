@@ -29,6 +29,9 @@ import { UsersController } from './users/users.controller';
       // Prototype : le schéma suit les entités. En production : migrations TypeORM.
       synchronize: process.env.DB_SYNC !== 'false',
       ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+      // DB_LOGGING=true affiche chaque requête SQL envoyée à PostgreSQL (démonstration, débogage).
+      logging: process.env.DB_LOGGING === 'true' ? ['query', 'error'] : ['error'],
+      logger: 'simple-console',
     }),
     JwtModule.register({
       global: true,
