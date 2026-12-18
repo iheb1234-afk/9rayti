@@ -63,4 +63,4 @@ La clé ElevenLabs se met dans la variable `ELEVENLABS_API_KEY`, ou dans un fich
 | `serve.mjs` | Sert l'application, la scène et la documentation Swagger relayée (même origine que l'iframe) |
 | `reset.sh` | Prépare une prise |
 
-Voix off : ElevenLabs (elevenlabs.io). Polices : Readex Pro et JetBrains Mono, sous licence SIL Open Font License.
+Polices : Readex Pro et JetBrains Mono, sous licence SIL Open Font License.
