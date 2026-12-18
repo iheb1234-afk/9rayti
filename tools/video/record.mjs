@@ -2,8 +2,8 @@
 // HTTP → SQL → base qui s'ouvre quand une requête compte. Piloté par Playwright, capturé par le screencast de Chrome.
 // Usage : node record.mjs [dossier de sortie]   (DRY=1 : répétition sans capture). Voir README.md.
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const req = createRequire(new URL('../../frontend/package.json', import.meta.url));
 const { chromium } = req('@playwright/test');
@@ -14,6 +14,11 @@ const DRY = process.env.DRY === '1';
 const API = 'http://localhost:3000';
 const LOG = fileURLToPath(new URL('./sortie/api.log', import.meta.url));
 const TOTAL = 9;
+// Voix off : textes (sous-titre affiché, texte lu) et durées des phrases lues par Piper (python3 voix.py).
+const VOICE = Object.fromEntries(JSON.parse(readFileSync(new URL('./voix/script.json', import.meta.url), 'utf8')).map((e) => [e.k, e]));
+const DUR = JSON.parse(readFileSync(new URL('./sortie/voix/durees.json', import.meta.url), 'utf8'));
+const voiceLog = [];
+let speechEnd = 0;
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(`${OUT}/frames`, { recursive: true });
@@ -261,6 +266,21 @@ const yasLogin = await (await fetch(`${API}/api/auth/login`, { method: 'POST', h
 pullLog();
 
 
+// ---------- Voix off ----------
+// say() attend la fin de la phrase précédente, affiche le sous-titre et note l'instant où la phrase commence.
+async function hush(extra = 0) {
+  const d = speechEnd - Date.now();
+  if (d > 0) await wait(d);
+  if (extra) await wait(extra);
+}
+async function say(k) {
+  await hush();
+  const e = VOICE[k];
+  if (e.cap) await cap(e.cap);
+  voiceLog.push({ k, t: Date.now() / 1000 });
+  speechEnd = Date.now() + DUR[k] * 1000 + 350;
+}
+
 // ---------- Caméra, chapitres, panneau ----------
 const split = (on) => S((v) => stage.split(v), on);
 const zoomOut = async () => { await S(() => stage.zoom(0, 0, 1)); await wait(950); };
@@ -277,13 +297,16 @@ async function zoomOn(loc, s = 1.35, dy = 0) {
 }
 // Carte de chapitre plein écran ; « prep » s'exécute derrière, hors champ.
 async function chapter(n, title, sub, prep) {
+  await hush();
   await S(([a, b, c, d]) => stage.chapter(a, b, c, d), [n, TOTAL, title, sub]);
   await wait(450);
   await S(() => { stage.zoom(0, 0, 1); stage.split(false); stage.caption(''); });
   await scene(n, title);
+  await say(`ch${n}`);
   const t = Date.now();
   if (prep) await prep();
-  await wait(Math.max(0, 1800 - (Date.now() - t)));
+  await wait(Math.max(0, 1500 - (Date.now() - t)));
+  await hush(250);
   await S(() => stage.chapterHide());
   await wait(650);
 }
@@ -301,14 +324,16 @@ async function fastLogin(email, path) {
 await startCapture();
 mark('intro');
 await S(() => { stage.intro(true); stage.cursorShow(false); stage.cursor(960, 560, 10); stage.load('/'); stage.watchUrl(); });
-await wait(5000);
+await wait(400);
+await say('intro');
+await hush(700);
 await S(() => stage.intro(false));
 await wait(700);
 
 // 1. Accueil
 mark('accueil');
 await chapter(1, 'Accueil', 'Au chargement, Angular demande ses données à l\'API.');
-await cap('Au chargement de l\'accueil, Angular envoie des requêtes <b>GET</b> à l\'API NestJS : matières, sessions d\'examen, avis et chiffres.');
+await say('a1');
 await wait(3000);
 await split(true);
 await wait(700);
@@ -316,14 +341,14 @@ await focus('GET', /^\/api\/stats/, { hold: 9000 });
 await wait(600);
 const subjects = await q(`SELECT code, "nameFr" FROM matiere ORDER BY "nameFr" LIMIT 5`);
 await table({ title: 'table matiere', query: 'SELECT code, "nameFr" FROM matiere ORDER BY "nameFr";', cols: ['code', 'nom affiché'], widths: ['45%', '55%'], rows: subjects.map((s) => [s.code, s.nameFr]), note: 'Les matières de la recherche viennent de cette table.' });
-await cap('Chaque route lit PostgreSQL via TypeORM : <b>rien n\'est écrit en dur</b> dans les pages, même les chiffres de l\'accueil sont calculés en base.');
-await wait(5200);
+await say('a2');
+await hush(1400);
 
 // 2. Recherche
 mark('recherche');
 await chapter(2, 'Recherche d\'un tuteur', 'Filtrer par matière, classer par la qualité des avis.');
 await S(() => stage.cursorShow(true));
-await cap('Yasmine cherche un tuteur en <b>probabilités</b>.');
+await say('r1');
 const chip = app.locator('.popular').getByRole('link', { name: 'Probabilités' });
 await zoomOn(chip, 1.45);
 await click(chip);
@@ -332,7 +357,7 @@ await zoomOut();
 await wait(900);
 await split(true);
 await focus('GET', /^\/api\/tutors\?/, { hold: 9000 });
-await cap('L\'API joint <b>profil_tuteur, compte et tarif</b>, puis classe les tuteurs par <b>moyenne bayésienne</b> des avis.');
+await say('r2');
 const rank = await q(`SELECT c."firstName" || ' ' || left(c."lastName", 1) || '.' AS tuteur, p."ratingCount" AS avis,
   round(p."ratingSum"::numeric / nullif(p."ratingCount", 0), 2) AS brute,
   round((4.2 * 5 + p."ratingSum") / (5.0 + p."ratingCount"), 2) AS bayes,
@@ -342,13 +367,14 @@ const rank = await q(`SELECT c."firstName" || ' ' || left(c."lastName", 1) || '.
   FROM profil_tuteur p JOIN compte c ON c.id = p."userId" JOIN tarif t ON t."tutorId" = p.id JOIN matiere m ON m.id = t."subjectId"
   WHERE m.code = 'probabilites' AND p.status = 'valide' ORDER BY score DESC LIMIT 3`);
 await table({ title: 'tuteurs en probabilités', query: 'moyenne bayésienne = (4,2 × 5 + somme des notes) / (5 + nombre d\'avis)', cols: ['tuteur', 'avis', 'brute', 'bayésienne'], widths: ['34%', '16%', '22%', '28%'], rows: rank.map((r) => [r.tuteur, r.avis, r.brute ?? '—', r.bayes]), hi: 0, note: 'Un 5/5 sur 2 avis ne passe pas devant un 4,9 sur 12 avis.' });
-await wait(6000);
+await say('r3');
+await hush(1200);
 
 // 3. Profil et connexion
 mark('connexion');
 await chapter(3, 'Profil et connexion', 'Réserver demande un compte : l\'API renvoie un jeton JWT.');
 await click(app.locator('app-tutor-card a.stretch').first());
-await cap('Le profil de Sarra vient de <b>GET /api/tutors/:id</b>. Pour réserver, il faut se connecter.');
+await say('c1');
 await wait(2600);
 await click(app.getByRole('link', { name: 'Se connecter pour réserver' }));
 await wait(1000);
@@ -364,15 +390,15 @@ await focus('POST', /^\/api\/auth\/login$/, {
     return [['→', json({ email: 'yasmine@9rayti.tn', password: '••••••••' })], ['←', json({ token, user: { firstName: 'Yasmine', role: 'etudiant' } })]];
   },
 });
-await cap('L\'API compare le mot de passe au <b>hash bcrypt</b> de la table compte, puis renvoie un <b>jeton JWT</b> qu\'Angular joint à chaque requête.');
+await say('c2');
 const yas = await q(`SELECT email, role, left("passwordHash", 22) || '…' AS hash FROM compte WHERE email = 'yasmine@9rayti.tn'`);
 await table({ title: 'table compte', query: 'SELECT email, role, "passwordHash" FROM compte WHERE email = $1;', cols: ['email', 'rôle', 'passwordHash'], widths: ['42%', '18%', '40%'], rows: yas.map((r) => [r.email, r.role, r.hash]), hi: 0, note: 'Le mot de passe n\'est jamais stocké en clair.' });
-await wait(5500);
+await hush(1400);
 
 // 4. Réservation
 mark('reservation');
 await chapter(4, 'Réservation : une transaction', 'Deux étudiants ne peuvent pas prendre la même heure.');
-await cap('Yasmine choisit une heure libre et envoie sa demande : <b>POST /api/requests</b>.');
+await say('b1');
 await click(app.getByRole('radio').first());
 await wait(500);
 const pay = app.getByRole('radio', { name: /Carte bancaire/ });
@@ -397,18 +423,19 @@ const booking = await focus('POST', /^\/api\/requests$/, {
     return [['→', json(show)], ['←', json(back)]];
   },
 });
-await cap('Tout se passe dans <b>une transaction</b> : l\'heure est verrouillée (<b>FOR UPDATE</b>), réservée, puis la demande est écrite.');
+await say('b2');
 const dem = await q(`SELECT d.id, s."firstName" AS etudiant, tc."firstName" AS tuteur, d.state, d."startsAt", d."expiresAt" FROM demande d
   JOIN compte s ON s.id = d."studentId" JOIN profil_tuteur p ON p.id = d."tutorId" JOIN compte tc ON tc.id = p."userId" ORDER BY d."createdAt" DESC LIMIT 3`);
 const newReq = dem[0];
 await table({ title: 'table demande', query: 'SELECT … FROM demande ORDER BY "createdAt" DESC LIMIT 3;', cols: ['étudiant', 'tuteur', 'état', 'début', 'expire'], widths: ['18%', '16%', '22%', '22%', '22%'], rows: dem.map((r) => [r.etudiant, r.tuteur, r.state, fmt(r.startsAt), fmt(r.expiresAt)]), hi: 0, note: 'Sans réponse sous 12 h, la demande expire et Yasmine est remboursée.' });
-await wait(7500);
+await say('b3');
+await hush(1400);
 
 // 5. Messagerie
 mark('messagerie');
 await chapter(5, 'Messagerie : coordonnées masquées', 'Le serveur masque numéros, e-mails et liens avant d\'écrire.');
 await click(app.getByRole('link', { name: 'Écrire à Sarra' }).first());
-await cap('Yasmine écrit à Sarra… et essaie de lui donner son numéro de téléphone.');
+await say('m1');
 await wait(1600);
 const box = app.getByRole('textbox', { name: 'Écris ton message…' });
 await zoomOn(box, 1.3, 0);
@@ -426,23 +453,24 @@ await focus('POST', /^\/api\/messages\//, {
     return [['→', json({ body: 'Bonjour Sarra ! Mon numéro c\'est 22 345 678, écris-moi sur WhatsApp' })], ['←', json(back)]];
   },
 });
-await cap('Le numéro est remplacé par <b>•••</b> avant l\'écriture : il n\'arrive jamais dans PostgreSQL, et l\'échange reste sur 9rayti.');
+await say('m2');
 const msgs = await q(`SELECT "fromRole", body, masked FROM message WHERE "studentId" = (SELECT id FROM compte WHERE email = 'yasmine@9rayti.tn') ORDER BY "createdAt" DESC LIMIT 2`);
 await table({ title: 'table message', query: 'SELECT "fromRole", body, masked FROM message ORDER BY "createdAt" DESC LIMIT 2;', cols: ['de', 'body', 'masked'], widths: ['17%', '63%', '20%'], rows: msgs.map((m) => [m.fromRole, m.body, String(m.masked)]), hi: 0 });
-await wait(6000);
+await hush(1400);
 
 // 6. Côté tuteur, temps réel
 mark('tuteur');
 await chapter(6, 'Côté tuteur, en temps réel', 'Le serveur pousse les notifications (Server-Sent Events).', () => fastLogin('sarra@9rayti.tn', '/espace-tuteur'));
-await cap('Sarra est connectée : son espace a chargé ses demandes, et un <b>flux en temps réel</b> reste ouvert avec le serveur.');
+await say('t1');
 await wait(2600);
 const bell = app.locator('app-notification-bell button').first();
 await zoomOn(bell, 1.5, 60);
-// Yasmine écrit depuis son téléphone (requête envoyée hors du navigateur filmé).
+// Yasmine écrit depuis son téléphone (requête envoyée hors du navigateur filmé), pendant la phrase qui l'explique.
+await say('t2');
+await wait(1500);
 const t0 = Date.now();
 const sent = await fetch(`${API}/api/messages/${sarra}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${yasLogin.token}` }, body: json({ body: 'Merci ! Je serai là à l\'heure 🙂' }) });
 const t1 = Date.now();
-await cap('Yasmine répond depuis son téléphone : le serveur <b>pousse l\'événement</b>, la cloche de Sarra s\'allume sans recharger la page.');
 await wait(3000);
 await zoomOut();
 await split(true);
@@ -463,28 +491,28 @@ await wait(700);
 await zoomOut();
 await split(true);
 await focus('POST', /^\/api\/requests\/[0-9a-f-]{36}\/accept$/, { hold: 12000, body: () => [['→', 'POST /api/requests/:id/accept'], ['←', json({ state: 'acceptee' })]] });
-await cap('Sarra accepte : la demande passe de <b>en_attente</b> à <b>acceptee</b>, la salle de cours est créée et Yasmine est prévenue en direct.');
+await say('t3');
 const acc = await q(`SELECT state, "answeredAt", "jitsiRoom" FROM demande WHERE id = $1`, [newReq.id]);
 await table({ title: 'table demande', query: 'SELECT state, "answeredAt", "jitsiRoom" FROM demande WHERE id = $1;', cols: ['état', 'répondu le', 'salle'], widths: ['38%', '27%', '35%'], rows: acc.map((r) => [{ from: 'en_attente', to: r.state }, fmt(r.answeredAt), r.jitsiRoom]), hi: 0 });
-await wait(6000);
+await hush(1400);
 
 // 7. Revenus
 mark('revenus');
 await chapter(7, 'Revenus du tuteur', 'Une agrégation SQL sur 12 semaines.');
 await click(app.getByRole('tab', { name: 'Revenus' }));
-await cap('L\'onglet Revenus agrège les cours terminés des 12 dernières semaines ; le tuteur garde <b>100 %</b> du prix de ses cours particuliers.');
+await say('v1');
 await wait(2200);
 await split(true);
 await focus('GET', /^\/api\/tutor\/revenue/, { hold: 8000 });
 const rev = await q(`SELECT to_char(date_trunc('week', d."doneAt"), 'DD/MM') AS semaine, count(*)::int AS cours, sum(d."amountMillimes")::int AS total
   FROM demande d WHERE d."tutorId" = $1 AND d.state IN ('faite', 'versee') GROUP BY date_trunc('week', d."doneAt") ORDER BY date_trunc('week', d."doneAt") DESC LIMIT 4`, [sarra]);
 await table({ title: 'vérification en SQL', query: 'SELECT date_trunc(\'week\', "doneAt"), count(*), sum("amountMillimes") … GROUP BY 1', cols: ['semaine du', 'cours', 'total'], widths: ['36%', '24%', '40%'], rows: rev.map((r) => [r.semaine, r.cours, dt(r.total)]), hi: 0, note: 'Les mêmes chiffres, recalculés directement dans PostgreSQL.' });
-await wait(5800);
+await hush(1400);
 
 // 8. Administration
 mark('admin');
 await chapter(8, 'Administration', 'Trancher un signalement et rembourser en crédits.', () => fastLogin('admin@9rayti.tn', '/admin'));
-await cap('L\'administratrice voit l\'état de la plateforme : les compteurs viennent de <b>requêtes d\'agrégation</b> (COUNT … GROUP BY).');
+await say('d1');
 await wait(2400);
 await split(true);
 await focus('GET', /^\/api\/admin\/overview/, { hold: 7000 });
@@ -492,7 +520,7 @@ const states = await q(`SELECT state, count(*)::int AS n FROM demande GROUP BY s
 await table({ title: 'table demande', query: 'SELECT state, count(*) FROM demande GROUP BY state ORDER BY 2 DESC;', cols: ['état', 'nombre'], widths: ['60%', '40%'], rows: states.map((r) => [r.state, r.n]) });
 await wait(4200);
 await split(false);
-await cap('Un étudiant a signalé un cours : l\'administratrice tranche.');
+await say('d2');
 await wait(900);
 await click(app.getByRole('tab', { name: /Signalements/ }));
 await wait(1100);
@@ -506,10 +534,10 @@ await wait(800);
 await zoomOut();
 await split(true);
 await focus('POST', /^\/api\/admin\/reports\/[0-9a-f-]{36}\/resolve$/, { hold: 12000, body: () => [['→', json({ decision: 'rembourser', note: 'Le tuteur est arrivé avec 25 minutes de retard.' })], ['←', json({ state: 'remboursee' })]] });
-await cap('Omar est <b>remboursé en crédits 9rayti</b>, dans la même transaction que le changement d\'état de la demande.');
+await say('d3');
 const mv = await q(`SELECT c."firstName" AS compte, m."amountMillimes" AS montant, m.reason, m.label FROM mouvement_credit m JOIN compte c ON c.id = m."userId" ORDER BY m."createdAt" DESC, m.id DESC LIMIT 3`);
 await table({ title: 'table mouvement_credit', query: 'SELECT … FROM mouvement_credit ORDER BY "createdAt" DESC LIMIT 3;', cols: ['compte', 'montant', 'motif', 'libellé'], widths: ['16%', '20%', '24%', '40%'], rows: mv.map((r) => [r.compte, `${r.montant > 0 ? '+' : ''}${dt(r.montant)}`, r.reason, r.label]), hi: 0 });
-await wait(6000);
+await hush(1400);
 
 // 9. Swagger et schéma
 mark('swagger');
@@ -517,7 +545,7 @@ await chapter(9, 'API documentée, base en 16 tables', 'Swagger (OpenAPI) et mig
   await S(() => { stage.load('/api/docs'); stage.url('localhost:3000', '/api/docs'); stage.cursorShow(false); });
   await wait(1200);
 });
-await cap('Toutes les routes de l\'API sont documentées avec <b>Swagger (OpenAPI)</b> ; les <b>16 tables</b> sont créées par des migrations TypeORM versionnées.');
+await say('s1');
 await wait(2000);
 await split(true);
 const counts = await q(`SELECT relname AS t, n_live_tup::int AS n FROM pg_stat_user_tables WHERE relname <> 'migrations' ORDER BY relname`);
@@ -529,15 +557,17 @@ await table({ title: '16 tables', query: 'SELECT relname, n_live_tup FROM pg_sta
 await wait(1500);
 const docs = page.frames().find((f) => f.url().includes('/api/docs'));
 if (docs) await docs.evaluate(() => window.scrollTo({ top: 700, behavior: 'smooth' })).catch(() => {});
-await wait(5200);
+await hush(1500);
 
 // Fin
 mark('outro');
 await S(() => stage.outro(true));
-await wait(5500);
+await wait(500);
+await say('outro');
+await hush(1200);
 mark('end');
 await stopCapture();
-writeFileSync(`${OUT}/marks.json`, JSON.stringify({ start: frames[0]?.t ?? null, marks }, null, 1));
+writeFileSync(`${OUT}/marks.json`, JSON.stringify({ start: frames[0]?.t ?? null, marks, voice: voiceLog }, null, 1));
 console.log(`images : ${frames.length}, durée : ${frames.length ? (marks.at(-1).t - frames[0].t).toFixed(1) : '?'} s`);
 await browser.close();
 await db.end();
