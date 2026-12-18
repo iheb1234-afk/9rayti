@@ -27,6 +27,10 @@ describe('Formatage selon la langue', () => {
     lang = TestBed.inject(LangService);
   });
 
+  // La langue règle aussi la direction de toute la page : on la remet en français après chaque test,
+  // sinon les tests suivants (tirés dans un ordre aléatoire) tourneraient en droite-à-gauche.
+  afterEach(() => lang.use('fr', false));
+
   it('affiche les millimes en dinars', () => {
     lang.use('fr', false);
     expect(TestBed.inject(DtPipe).transform(23000)).toBe('23 DT');

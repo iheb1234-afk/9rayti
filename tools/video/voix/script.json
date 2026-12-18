@@ -1,33 +1,188 @@
 [
- {"k":"intro","cap":"","tts":"Voici Krayti, et ce qui se passe derrière chaque clic : l'interface, l'A P I, et la base de données."},
- {"k":"ch1","cap":"","tts":"L'accueil."},
- {"k":"a1","cap":"Au chargement de l'accueil, Angular envoie des requêtes <b>GET</b> à l'API NestJS : matières, sessions d'examen, avis et chiffres.","tts":"Au chargement de l'accueil, Angular envoie des requêtes GET à l'A P I Nest J S : matières, sessions d'examen, avis et chiffres."},
- {"k":"a2","cap":"Chaque route lit PostgreSQL via TypeORM : <b>rien n'est écrit en dur</b>, même les chiffres de l'accueil sont calculés en base.","tts":"Chaque route lit la base Postgres avec Type O R M : rien n'est écrit en dur, même les chiffres de l'accueil sont calculés en base."},
- {"k":"ch2","cap":"","tts":"La recherche d'un tuteur."},
- {"k":"r1","cap":"Yasmine cherche un tuteur en <b>probabilités</b>.","tts":"Yasmine cherche un tuteur en probabilités."},
- {"k":"r2","cap":"L'API joint <b>profil_tuteur, compte et tarif</b>, puis classe les tuteurs par <b>moyenne bayésienne</b> des avis.","tts":"L'A P I joint les tables des tuteurs, des comptes et des tarifs, puis classe les tuteurs par moyenne bayésienne des avis."},
- {"k":"r3","cap":"Ainsi, un <b>5/5 sur 2 avis</b> ne passe pas devant un <b>4,9 sur 12 avis</b>.","tts":"Ainsi, un cinq sur cinq avec deux avis ne passe pas devant un quatre virgule neuf avec douze avis."},
- {"k":"ch3","cap":"","tts":"Le profil, et la connexion."},
- {"k":"c1","cap":"Le profil de Sarra vient de <b>GET /api/tutors/:id</b>. Pour réserver, il faut se connecter.","tts":"Le profil de Sarra vient d'une requête GET sur l'A P I. Pour réserver, il faut se connecter."},
- {"k":"c2","cap":"L'API compare le mot de passe au <b>hash bcrypt</b> de la table compte, puis renvoie un <b>jeton JWT</b> qu'Angular joint à chaque requête.","tts":"L'A P I compare le mot de passe à son empreinte B crypt, dans la table des comptes, puis renvoie un jeton J W T, qu'Angular joint à chaque requête."},
- {"k":"ch4","cap":"","tts":"La réservation : une transaction."},
- {"k":"b1","cap":"Yasmine choisit une heure libre et envoie sa demande : <b>POST /api/requests</b>.","tts":"Yasmine choisit une heure libre, et envoie sa demande."},
- {"k":"b2","cap":"Tout se passe dans <b>une transaction</b> : l'heure est verrouillée (<b>FOR UPDATE</b>), réservée, puis la demande est écrite.","tts":"Tout se passe dans une transaction : l'heure est verrouillée, réservée, puis la demande est écrite."},
- {"k":"b3","cap":"Deux étudiants ne peuvent donc <b>jamais réserver la même heure</b>.","tts":"Deux étudiants ne peuvent donc jamais réserver la même heure."},
- {"k":"ch5","cap":"","tts":"La messagerie, et les coordonnées masquées."},
- {"k":"m1","cap":"Yasmine écrit à Sarra… et essaie de lui donner son numéro de téléphone.","tts":"Yasmine écrit à Sarra, et essaie de lui donner son numéro de téléphone."},
- {"k":"m2","cap":"Le numéro est remplacé par <b>•••</b> avant l'écriture : il n'arrive jamais dans PostgreSQL, et l'échange reste sur 9rayti.","tts":"Le serveur remplace le numéro avant de l'écrire : il n'arrive jamais dans la base, et l'échange reste sur Krayti."},
- {"k":"ch6","cap":"","tts":"Côté tuteur, en temps réel."},
- {"k":"t1","cap":"Sarra est connectée : son espace a chargé ses demandes, et un <b>flux en temps réel</b> reste ouvert avec le serveur.","tts":"Sarra est connectée : son espace a chargé ses demandes, et un flux en temps réel reste ouvert avec le serveur."},
- {"k":"t2","cap":"Yasmine répond depuis son téléphone : le serveur <b>pousse l'événement</b>, la cloche de Sarra s'allume sans recharger la page.","tts":"Yasmine répond depuis son téléphone : le serveur pousse l'événement, et la cloche de Sarra s'allume, sans recharger la page."},
- {"k":"t3","cap":"Sarra accepte : la demande passe de <b>en_attente</b> à <b>acceptee</b>, la salle de cours est créée et Yasmine est prévenue en direct.","tts":"Sarra accepte : la demande passe de en attente à acceptée, la salle de cours est créée, et Yasmine est prévenue en direct."},
- {"k":"ch7","cap":"","tts":"Les revenus du tuteur."},
- {"k":"v1","cap":"L'onglet Revenus agrège les cours terminés des 12 dernières semaines ; le tuteur garde <b>100 %</b> du prix de ses cours particuliers.","tts":"L'onglet revenus additionne les cours terminés des douze dernières semaines. Le tuteur garde cent pour cent du prix de ses cours particuliers."},
- {"k":"ch8","cap":"","tts":"L'administration."},
- {"k":"d1","cap":"L'administratrice voit l'état de la plateforme : les compteurs viennent de <b>requêtes d'agrégation</b> (COUNT … GROUP BY).","tts":"L'administratrice voit l'état de la plateforme : les compteurs viennent de requêtes d'agrégation S Q L."},
- {"k":"d2","cap":"Un étudiant a signalé un cours : l'administratrice tranche.","tts":"Un étudiant a signalé un cours. L'administratrice tranche."},
- {"k":"d3","cap":"Omar est <b>remboursé en crédits 9rayti</b>, dans la même transaction que le changement d'état de la demande.","tts":"Omar est remboursé en crédits Krayti, dans la même transaction que le changement d'état de la demande."},
- {"k":"ch9","cap":"","tts":"Une A P I documentée, et une base de seize tables."},
- {"k":"s1","cap":"Toutes les routes de l'API sont documentées avec <b>Swagger (OpenAPI)</b> ; les <b>16 tables</b> sont créées par des migrations TypeORM versionnées.","tts":"Toutes les routes de l'A P I sont documentées avec Swagger. Les seize tables sont créées par des migrations versionnées."},
- {"k":"outro","cap":"","tts":"Merci ! La démo en ligne, et le code source, sont disponibles sur GitHub."}
+ {
+  "k": "intro",
+  "tag": "excited",
+  "text": "Bienvenue dans les coulisses de 9rayti ! On va suivre chaque clic à la trace, de l'écran jusqu'au fond de la base de données.",
+  "cap": false
+ },
+ {
+  "k": "ch1",
+  "tag": "",
+  "text": "Premier arrêt : l'accueil.",
+  "cap": false
+ },
+ {
+  "k": "a1",
+  "tag": "",
+  "text": "La page s'ouvre, et Angular envoie aussitôt ses requêtes <b>GET</b> à l'API NestJS : matières, sessions d'examen, avis, chiffres.",
+  "cap": true
+ },
+ {
+  "k": "a2",
+  "tag": "",
+  "text": "Derrière chaque route, TypeORM interroge PostgreSQL. <b>Rien n'est écrit en dur</b> : même les chiffres de l'accueil sont calculés en base.",
+  "cap": true
+ },
+ {
+  "k": "ch2",
+  "tag": "",
+  "text": "Deuxième arrêt : trouver le bon tuteur.",
+  "cap": false
+ },
+ {
+  "k": "r1",
+  "tag": "sighs",
+  "text": "Yasmine a un DS de <b>probabilités</b> dans trois jours. Pas de panique : elle cherche un tuteur.",
+  "cap": true
+ },
+ {
+  "k": "r2",
+  "tag": "",
+  "text": "L'API joint <b>profil_tuteur, compte et tarif</b>, puis classe les tuteurs par <b>moyenne bayésienne</b> des avis.",
+  "cap": true
+ },
+ {
+  "k": "r3",
+  "tag": "chuckles",
+  "text": "Résultat : un <b>5 sur 5 avec deux avis</b> ne passe pas devant un <b>4,9 avec douze avis</b>. Bien essayé !",
+  "cap": true
+ },
+ {
+  "k": "ch3",
+  "tag": "",
+  "text": "Troisième arrêt : le profil, et la connexion.",
+  "cap": false
+ },
+ {
+  "k": "c1",
+  "tag": "",
+  "text": "Le profil de Sarra arrive par une requête <b>GET</b>. Pour réserver, il faut d'abord se connecter.",
+  "cap": true
+ },
+ {
+  "k": "c2",
+  "tag": "",
+  "text": "L'API compare le mot de passe à son <b>empreinte bcrypt</b>, puis renvoie un <b>jeton JWT</b>, qu'Angular joindra à chaque requête.",
+  "cap": true
+ },
+ {
+  "k": "ch4",
+  "tag": "mischievously",
+  "text": "Quatrième arrêt : la réservation. Là, ça devient sérieux.",
+  "cap": false
+ },
+ {
+  "k": "b1",
+  "tag": "",
+  "text": "Yasmine choisit une heure libre, et envoie sa demande.",
+  "cap": true
+ },
+ {
+  "k": "b2",
+  "tag": "",
+  "text": "Tout se passe dans <b>une seule transaction</b> : l'heure est verrouillée, réservée, puis la demande est écrite.",
+  "cap": true
+ },
+ {
+  "k": "b3",
+  "tag": "excited",
+  "text": "Deux étudiants sur la même heure ? <b>Impossible.</b> Premier arrivé, premier servi !",
+  "cap": true
+ },
+ {
+  "k": "ch5",
+  "tag": "whispers",
+  "text": "Cinquième arrêt : la messagerie… et ses petits secrets.",
+  "cap": false
+ },
+ {
+  "k": "m1",
+  "tag": "mischievously",
+  "text": "Yasmine écrit à Sarra… et tente de glisser son numéro de téléphone. Petite maligne !",
+  "cap": true
+ },
+ {
+  "k": "m2",
+  "tag": "laughs",
+  "text": "Raté ! Le serveur masque le numéro <b>avant</b> de l'écrire : il n'arrive jamais dans PostgreSQL.",
+  "cap": true
+ },
+ {
+  "k": "ch6",
+  "tag": "",
+  "text": "Sixième arrêt : côté tuteur, en temps réel.",
+  "cap": false
+ },
+ {
+  "k": "t1",
+  "tag": "",
+  "text": "Sarra est connectée, et sa page garde un <b>flux en temps réel</b> ouvert avec le serveur.",
+  "cap": true
+ },
+ {
+  "k": "t2",
+  "tag": "",
+  "text": "Yasmine répond depuis son téléphone : le serveur <b>pousse l'événement</b>, et ding ! La cloche de Sarra s'allume, sans recharger la page.",
+  "cap": true
+ },
+ {
+  "k": "t3",
+  "tag": "",
+  "text": "Sarra accepte : la demande passe de <b>en_attente</b> à <b>acceptee</b>, la salle de cours est créée, et Yasmine est prévenue en direct.",
+  "cap": true
+ },
+ {
+  "k": "ch7",
+  "tag": "chuckles",
+  "text": "Septième arrêt : les revenus. Parlons peu, parlons argent.",
+  "cap": false
+ },
+ {
+  "k": "v1",
+  "tag": "",
+  "text": "L'onglet Revenus additionne les cours des douze dernières semaines, et le tuteur garde <b>100 %</b> du prix.",
+  "cap": true
+ },
+ {
+  "k": "ch8",
+  "tag": "",
+  "text": "Huitième arrêt : l'administration. C'est elle qui tranche.",
+  "cap": false
+ },
+ {
+  "k": "d1",
+  "tag": "",
+  "text": "L'administratrice voit tout : ses compteurs sortent de <b>requêtes d'agrégation SQL</b>.",
+  "cap": true
+ },
+ {
+  "k": "d2",
+  "tag": "curious",
+  "text": "Un étudiant a signalé un cours. Alors, verdict ?",
+  "cap": true
+ },
+ {
+  "k": "d3",
+  "tag": "",
+  "text": "Omar est <b>remboursé en crédits 9rayti</b>, dans la même transaction que le changement d'état. Affaire classée !",
+  "cap": true
+ },
+ {
+  "k": "ch9",
+  "tag": "",
+  "text": "Dernier arrêt : l'API, et sa base de seize tables.",
+  "cap": false
+ },
+ {
+  "k": "s1",
+  "tag": "",
+  "text": "Toutes les routes sont documentées avec <b>Swagger</b>, et les <b>16 tables</b> naissent de migrations TypeORM versionnées.",
+  "cap": true
+ },
+ {
+  "k": "outro",
+  "tag": "excited",
+  "text": "Merci d'avoir regardé ! La démo et le code sont sur GitHub. Et bonnes révisions !",
+  "cap": false
+ }
 ]

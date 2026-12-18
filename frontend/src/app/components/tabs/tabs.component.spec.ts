@@ -16,6 +16,10 @@ class HostComponent {
 }
 
 describe('TabsComponent', () => {
+  // Les flèches suivent le sens de lecture de la page : chaque test part de gauche à droite.
+  beforeEach(() => (document.documentElement.dir = 'ltr'));
+  afterEach(() => (document.documentElement.dir = 'ltr'));
+
   function setup() {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
@@ -48,6 +52,14 @@ describe('TabsComponent', () => {
     expect(fixture.componentInstance.active()).toBe('a');
     press('ArrowLeft');
     expect(fixture.componentInstance.active()).toBe('c');
+  });
+
+  it('inverse les flèches en droite-à-gauche (arabe)', () => {
+    document.documentElement.dir = 'rtl';
+    const { fixture, buttons } = setup();
+    buttons()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.active()).toBe('b');
   });
 
   it('change d’onglet au clic', () => {

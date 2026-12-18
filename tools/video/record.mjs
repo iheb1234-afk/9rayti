@@ -14,9 +14,16 @@ const DRY = process.env.DRY === '1';
 const API = 'http://localhost:3000';
 const LOG = fileURLToPath(new URL('./sortie/api.log', import.meta.url));
 const TOTAL = 9;
-// Voix off : textes (sous-titre affiché, texte lu) et durées des phrases lues par Piper (python3 voix.py).
+// Voix off : le commentaire (voix/script.json), la durée de chaque phrase et l'instant de chaque mot (sortie/voix).
+const VOIX = process.env.VOIX_DIR ?? fileURLToPath(new URL('./sortie/voix', import.meta.url));
 const VOICE = Object.fromEntries(JSON.parse(readFileSync(new URL('./voix/script.json', import.meta.url), 'utf8')).map((e) => [e.k, e]));
-const DUR = JSON.parse(readFileSync(new URL('./sortie/voix/durees.json', import.meta.url), 'utf8'));
+const DUR = JSON.parse(readFileSync(`${VOIX}/durees.json`, 'utf8'));
+const WORDS = JSON.parse(readFileSync(`${VOIX}/mots.json`, 'utf8'));
+// Balise de synchronisation : chaque événement (phrase, clic, transition…) reçoit un numéro, affiché en binaire
+// dans une bande de 16 px sous l'image (recadrée au montage). Le montage y lit l'instant exact de chaque événement.
+const beats = [];
+let beatN = 0;
+const beat = (kind) => { beatN += 1; beats.push({ n: beatN, kind, t: Date.now() / 1000 }); return beatN; };
 const voiceLog = [];
 let speechEnd = 0;
 
@@ -116,7 +123,7 @@ function sqlBetween(t0, t1) {
 
 // ---------- Navigateur ----------
 const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
-const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Africa/Tunis' });
+const ctx = await browser.newContext({ viewport: { width: 1920, height: 1096 }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Africa/Tunis' });
 const page = await ctx.newPage();
 await page.goto('http://localhost:8092/__stage/index.html');
 await page.evaluate(() => {
@@ -198,17 +205,19 @@ async function point(loc, ms = 650) {
 }
 async function click(loc, ms) {
   await point(loc, ms);
-  await S(() => stage.click());
+  await S((bn) => { stage.beacon(bn); stage.click(); }, beat('click'));
   await wait(140);
   await loc.click();
 }
 async function type(loc, text, delay = 50) {
   await click(loc);
+  await sfx('type+');
   await loc.pressSequentially(text, { delay });
+  await sfx('type-');
 }
 const scene = (n, title) => S(([a, b, c]) => stage.scene(a, b, c), [n, TOTAL, title]);
 const cap = (html) => S((h) => stage.caption(h), html);
-const table = (t) => S((x) => stage.table(x), t);
+const table = (t) => S(([x, bn]) => { stage.beacon(bn); stage.table(x); }, [t, beat('pop')]);
 const fmt = (d) => new Date(d).toLocaleString('fr-FR', { timeZone: 'Africa/Tunis', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' ');
 const dt = (m) => `${(m / 1000).toLocaleString('fr-FR')} DT`;
 const json = (o) => JSON.stringify(o);
@@ -237,7 +246,7 @@ async function startCapture() {
     writeFileSync(file, Buffer.from(data, 'base64'));
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1920, maxHeight: 1096, everyNthFrame: 1 });
 }
 async function stopCapture() {
   if (DRY) return;
@@ -276,10 +285,15 @@ async function hush(extra = 0) {
 async function say(k) {
   await hush();
   const e = VOICE[k];
-  if (e.cap) await cap(e.cap);
-  voiceLog.push({ k, t: Date.now() / 1000 });
-  speechEnd = Date.now() + DUR[k] * 1000 + 350;
+  const n = beat(`say:${k}`);
+  if (e.cap) await S(([b, w]) => { stage.beacon(b); stage.caption('', w); }, [n, WORDS[k]]);
+  else await S((b) => stage.beacon(b), n);
+  voiceLog.push({ k, n, t: Date.now() / 1000 });
+  speechEnd = Date.now() + DUR[k] * 1000 + 300;
 }
+const sfx = (kind) => S((b) => stage.beacon(b), beat(kind));
+// Instant (s) d'un mot dans une phrase, d'après les sous-titres mot par mot.
+const wordAt = (k, re) => (WORDS[k] ?? []).find((w) => re.test(w.h))?.t ?? 0;
 
 // ---------- Caméra, chapitres, panneau ----------
 const split = (on) => S((v) => stage.split(v), on);
@@ -298,7 +312,7 @@ async function zoomOn(loc, s = 1.35, dy = 0) {
 // Carte de chapitre plein écran ; « prep » s'exécute derrière, hors champ.
 async function chapter(n, title, sub, prep) {
   await hush();
-  await S(([a, b, c, d]) => stage.chapter(a, b, c, d), [n, TOTAL, title, sub]);
+  await S(([a, b, c, d, bn]) => { stage.beacon(bn); stage.chapter(a, b, c, d); }, [n, TOTAL, title, sub, beat('whoosh')]);
   await wait(450);
   await S(() => { stage.zoom(0, 0, 1); stage.split(false); stage.caption(''); });
   await scene(n, title);
@@ -307,7 +321,7 @@ async function chapter(n, title, sub, prep) {
   if (prep) await prep();
   await wait(Math.max(0, 1500 - (Date.now() - t)));
   await hush(250);
-  await S(() => stage.chapterHide());
+  await S((bn) => { stage.beacon(bn); stage.chapterHide(); }, beat('swish'));
   await wait(650);
 }
 // Connexion rapide, faite derrière une carte de chapitre.
@@ -323,7 +337,7 @@ async function fastLogin(email, path) {
 // =====================================================================
 await startCapture();
 mark('intro');
-await S(() => { stage.intro(true); stage.cursorShow(false); stage.cursor(960, 560, 10); stage.load('/'); stage.watchUrl(); });
+await S((bn) => { stage.beacon(bn); stage.intro(true); stage.cursorShow(false); stage.cursor(960, 560, 10); stage.load('/'); stage.watchUrl(); }, beat('intro'));
 await wait(400);
 await say('intro');
 await hush(700);
@@ -342,7 +356,7 @@ await wait(600);
 const subjects = await q(`SELECT code, "nameFr" FROM matiere ORDER BY "nameFr" LIMIT 5`);
 await table({ title: 'table matiere', query: 'SELECT code, "nameFr" FROM matiere ORDER BY "nameFr";', cols: ['code', 'nom affiché'], widths: ['45%', '55%'], rows: subjects.map((s) => [s.code, s.nameFr]), note: 'Les matières de la recherche viennent de cette table.' });
 await say('a2');
-await hush(1400);
+await hush(900);
 
 // 2. Recherche
 mark('recherche');
@@ -368,7 +382,7 @@ const rank = await q(`SELECT c."firstName" || ' ' || left(c."lastName", 1) || '.
   WHERE m.code = 'probabilites' AND p.status = 'valide' ORDER BY score DESC LIMIT 3`);
 await table({ title: 'tuteurs en probabilités', query: 'moyenne bayésienne = (4,2 × 5 + somme des notes) / (5 + nombre d\'avis)', cols: ['tuteur', 'avis', 'brute', 'bayésienne'], widths: ['34%', '16%', '22%', '28%'], rows: rank.map((r) => [r.tuteur, r.avis, r.brute ?? '—', r.bayes]), hi: 0, note: 'Un 5/5 sur 2 avis ne passe pas devant un 4,9 sur 12 avis.' });
 await say('r3');
-await hush(1200);
+await hush(800);
 
 // 3. Profil et connexion
 mark('connexion');
@@ -393,7 +407,7 @@ await focus('POST', /^\/api\/auth\/login$/, {
 await say('c2');
 const yas = await q(`SELECT email, role, left("passwordHash", 22) || '…' AS hash FROM compte WHERE email = 'yasmine@9rayti.tn'`);
 await table({ title: 'table compte', query: 'SELECT email, role, "passwordHash" FROM compte WHERE email = $1;', cols: ['email', 'rôle', 'passwordHash'], widths: ['42%', '18%', '40%'], rows: yas.map((r) => [r.email, r.role, r.hash]), hi: 0, note: 'Le mot de passe n\'est jamais stocké en clair.' });
-await hush(1400);
+await hush(900);
 
 // 4. Réservation
 mark('reservation');
@@ -409,6 +423,7 @@ await click(pay);
 await wait(400);
 await click(app.getByRole('button', { name: 'Envoyer la demande' }));
 await app.getByRole('status').filter({ hasText: 'Demande envoyée' }).waitFor({ timeout: 10000 }).catch(() => {});
+await sfx('chime');
 await wait(900);
 await zoomOut();
 await split(true);
@@ -429,7 +444,7 @@ const dem = await q(`SELECT d.id, s."firstName" AS etudiant, tc."firstName" AS t
 const newReq = dem[0];
 await table({ title: 'table demande', query: 'SELECT … FROM demande ORDER BY "createdAt" DESC LIMIT 3;', cols: ['étudiant', 'tuteur', 'état', 'début', 'expire'], widths: ['18%', '16%', '22%', '22%', '22%'], rows: dem.map((r) => [r.etudiant, r.tuteur, r.state, fmt(r.startsAt), fmt(r.expiresAt)]), hi: 0, note: 'Sans réponse sous 12 h, la demande expire et Yasmine est remboursée.' });
 await say('b3');
-await hush(1400);
+await hush(900);
 
 // 5. Messagerie
 mark('messagerie');
@@ -456,7 +471,7 @@ await focus('POST', /^\/api\/messages\//, {
 await say('m2');
 const msgs = await q(`SELECT "fromRole", body, masked FROM message WHERE "studentId" = (SELECT id FROM compte WHERE email = 'yasmine@9rayti.tn') ORDER BY "createdAt" DESC LIMIT 2`);
 await table({ title: 'table message', query: 'SELECT "fromRole", body, masked FROM message ORDER BY "createdAt" DESC LIMIT 2;', cols: ['de', 'body', 'masked'], widths: ['17%', '63%', '20%'], rows: msgs.map((m) => [m.fromRole, m.body, String(m.masked)]), hi: 0 });
-await hush(1400);
+await hush(900);
 
 // 6. Côté tuteur, temps réel
 mark('tuteur');
@@ -467,10 +482,11 @@ const bell = app.locator('app-notification-bell button').first();
 await zoomOn(bell, 1.5, 60);
 // Yasmine écrit depuis son téléphone (requête envoyée hors du navigateur filmé), pendant la phrase qui l'explique.
 await say('t2');
-await wait(1500);
+await wait(Math.max(300, wordAt('t2', /^ding/) * 1000 - 350));
 const t0 = Date.now();
 const sent = await fetch(`${API}/api/messages/${sarra}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${yasLogin.token}` }, body: json({ body: 'Merci ! Je serai là à l\'heure 🙂' }) });
 const t1 = Date.now();
+await sfx('bell');
 await wait(3000);
 await zoomOut();
 await split(true);
@@ -487,14 +503,16 @@ const card = app.locator('article.lrow').filter({ hasText: 'Yasmine' }).first();
 const accept = card.getByRole('button', { name: 'Accepter' });
 await zoomOn(accept, 1.35);
 await click(accept);
-await wait(700);
+await wait(300);
+await sfx('chime');
+await wait(400);
 await zoomOut();
 await split(true);
 await focus('POST', /^\/api\/requests\/[0-9a-f-]{36}\/accept$/, { hold: 12000, body: () => [['→', 'POST /api/requests/:id/accept'], ['←', json({ state: 'acceptee' })]] });
 await say('t3');
 const acc = await q(`SELECT state, "answeredAt", "jitsiRoom" FROM demande WHERE id = $1`, [newReq.id]);
 await table({ title: 'table demande', query: 'SELECT state, "answeredAt", "jitsiRoom" FROM demande WHERE id = $1;', cols: ['état', 'répondu le', 'salle'], widths: ['38%', '27%', '35%'], rows: acc.map((r) => [{ from: 'en_attente', to: r.state }, fmt(r.answeredAt), r.jitsiRoom]), hi: 0 });
-await hush(1400);
+await hush(900);
 
 // 7. Revenus
 mark('revenus');
@@ -507,7 +525,7 @@ await focus('GET', /^\/api\/tutor\/revenue/, { hold: 8000 });
 const rev = await q(`SELECT to_char(date_trunc('week', d."doneAt"), 'DD/MM') AS semaine, count(*)::int AS cours, sum(d."amountMillimes")::int AS total
   FROM demande d WHERE d."tutorId" = $1 AND d.state IN ('faite', 'versee') GROUP BY date_trunc('week', d."doneAt") ORDER BY date_trunc('week', d."doneAt") DESC LIMIT 4`, [sarra]);
 await table({ title: 'vérification en SQL', query: 'SELECT date_trunc(\'week\', "doneAt"), count(*), sum("amountMillimes") … GROUP BY 1', cols: ['semaine du', 'cours', 'total'], widths: ['36%', '24%', '40%'], rows: rev.map((r) => [r.semaine, r.cours, dt(r.total)]), hi: 0, note: 'Les mêmes chiffres, recalculés directement dans PostgreSQL.' });
-await hush(1400);
+await hush(900);
 
 // 8. Administration
 mark('admin');
@@ -537,7 +555,7 @@ await focus('POST', /^\/api\/admin\/reports\/[0-9a-f-]{36}\/resolve$/, { hold: 1
 await say('d3');
 const mv = await q(`SELECT c."firstName" AS compte, m."amountMillimes" AS montant, m.reason, m.label FROM mouvement_credit m JOIN compte c ON c.id = m."userId" ORDER BY m."createdAt" DESC, m.id DESC LIMIT 3`);
 await table({ title: 'table mouvement_credit', query: 'SELECT … FROM mouvement_credit ORDER BY "createdAt" DESC LIMIT 3;', cols: ['compte', 'montant', 'motif', 'libellé'], widths: ['16%', '20%', '24%', '40%'], rows: mv.map((r) => [r.compte, `${r.montant > 0 ? '+' : ''}${dt(r.montant)}`, r.reason, r.label]), hi: 0 });
-await hush(1400);
+await hush(900);
 
 // 9. Swagger et schéma
 mark('swagger');
@@ -561,13 +579,13 @@ await hush(1500);
 
 // Fin
 mark('outro');
-await S(() => stage.outro(true));
+await S((bn) => { stage.beacon(bn); stage.outro(true); }, beat('outro'));
 await wait(500);
 await say('outro');
-await hush(1200);
+await hush(800);
 mark('end');
 await stopCapture();
-writeFileSync(`${OUT}/marks.json`, JSON.stringify({ start: frames[0]?.t ?? null, marks, voice: voiceLog }, null, 1));
+writeFileSync(`${OUT}/marks.json`, JSON.stringify({ start: frames[0]?.t ?? null, marks, voice: voiceLog, beats }, null, 1));
 console.log(`images : ${frames.length}, durée : ${frames.length ? (marks.at(-1).t - frames[0].t).toFixed(1) : '?'} s`);
 await browser.close();
 await db.end();
