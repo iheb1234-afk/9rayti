@@ -8,7 +8,7 @@ Groupe 9rayti : Iheb Attia.
 | | |
 |---|---|
 | **Démo en ligne** (sans installation, données simulées dans le navigateur) | https://iheb1234-afk.github.io/9rayti/ |
-| **Vidéo de démonstration** (2 min 51 s) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
+| **Vidéo de démonstration** (3 min) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
 | **Code** | https://github.com/iheb1234-afk/9rayti · version livrée : [v1.0.0](https://github.com/iheb1234-afk/9rayti/releases/tag/v1.0.0) |
 | **Suivi des tâches** | [Issues](https://github.com/iheb1234-afk/9rayti/issues?q=is%3Aissue), jalons [« Objectif 3 »](https://github.com/iheb1234-afk/9rayti/milestone/1) et [« Objectif 4 »](https://github.com/iheb1234-afk/9rayti/milestone/2) |
 | **Vidéo des animations** (42 s) | [docs/9rayti-animations.mp4](docs/9rayti-animations.mp4) |
@@ -63,7 +63,7 @@ npm run start:dev         # applique les migrations (16 tables) et crée les don
 
 > Le schéma de la base vient des **migrations versionnées** (`backend/src/database/migrations`), exécutées à chaque démarrage. Après un changement d'entité : `npm run migration:generate -- src/database/migrations/NomDuChangement`, puis ajouter la classe dans `src/database/migrations/index.ts`. Une base créée avant la version 1.0.0 (schéma synchronisé) se vide une fois avec `DROP SCHEMA public CASCADE; CREATE SCHEMA public;`.
 >
-> Pour voir chaque requête SQL envoyée à PostgreSQL : `DB_LOGGING=true npm run start:dev` (c'est ce journal qu'affiche la [vidéo de démonstration](https://iheb1234-afk.github.io/9rayti/video/)).
+> Pour voir chaque requête SQL envoyée à PostgreSQL : `DB_LOGGING=true npm run start:dev` (c'est ce journal qu'affiche la [vidéo de démonstration](https://iheb1234-afk.github.io/9rayti/video/), tournée par les scripts de [tools/video](tools/video/README.md)).
 
 **Terminal 3 — application Angular** (port 4200)
 
@@ -221,7 +221,8 @@ flowchart LR
 │   │   └── demo/            faux serveur en mémoire pour la démo GitHub Pages (chargé à part)
 │   ├── e2e/                 parcours Playwright
 │   └── public/i18n/         fr.json · ar.json · en.json (768 clés chacun)
-├── docs/                    performance, accessibilité, recherche, captures, vidéo
+├── docs/                    architecture, performance, accessibilité, recherche, captures, vidéo
+├── tools/video/             tournage de la vidéo de démonstration (Playwright, scène, encodage)
 └── .github/workflows/       CI (tests) et déploiement de la démo
 ```
 
