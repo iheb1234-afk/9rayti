@@ -1,15 +1,15 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
 
 /**
  * Tests d'intégration : démarrent l'API complète sur la base PostgreSQL locale
  * (npm run db:local). Les comptes de démonstration sont créés au premier démarrage.
  */
 describe('API 9rayti (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: NestExpressApplication;
   let student: string;
   let tutor: string;
 
@@ -19,9 +19,7 @@ describe('API 9rayti (e2e)', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = mod.createNestApplication();
-    app.setGlobalPrefix('api');
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    app = configureApp(mod.createNestApplication<NestExpressApplication>());
     await app.init();
     student = await login('omar@9rayti.tn');
     tutor = await login('sarra@9rayti.tn');
@@ -186,6 +184,26 @@ describe('API 9rayti (e2e)', () => {
           message: 'Comment devenir tuteur sur 9rayti ?',
         })
         .expect(201);
+    });
+  });
+  // En dernier : après ce test, la limite bloque les connexions depuis cette adresse pendant une minute.
+  describe('sécurité', () => {
+    it('envoie les en-têtes de sécurité HTTP', async () => {
+      const res = await api().get('/api/health').expect(200);
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+      expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
+    });
+
+    it('limite les tentatives de connexion (10 par minute et par adresse)', async () => {
+      const statuses: number[] = [];
+      let last: request.Response | undefined;
+      for (let i = 0; i < 12; i++) {
+        last = await api().post('/api/auth/login').send({ email: 'omar@9rayti.tn', password: 'mauvais-mot' });
+        statuses.push(last.status);
+      }
+      expect(statuses).toContain(401);
+      expect(last?.status).toBe(429);
+      expect(last?.body.message).toBe('Trop de tentatives. Réessaie dans une minute.');
     });
   });
 });
