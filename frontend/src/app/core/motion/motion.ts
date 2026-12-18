@@ -15,7 +15,9 @@ export function reducedMotion(): boolean {
  * bloqués. Là, le changement se fait sans animation.
  */
 export function viewTransitionsSupported(): boolean {
-  if (typeof document === 'undefined' || !('startViewTransition' in document)) return false;
+  if (typeof document === 'undefined') return false;
+  const doc = document as Document & { startViewTransition?: unknown };
+  if (typeof doc.startViewTransition !== 'function') return false;
   const ua = navigator.userAgent;
   const webkitOnly = /AppleWebKit/.test(ua) && !/Chrome\/|Chromium\//.test(ua);
   return !webkitOnly;

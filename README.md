@@ -2,16 +2,17 @@
 
 **Tutorat entre étudiants, partout en Tunisie.** Un étudiant qui a réussi une matière donne des cours en direct à d'autres étudiants, de son école ou d'ailleurs. La plateforme est la salle de cours : visio, PDF et replay restent au même endroit, ce qui protège l'étudiant (remboursé si le cours n'a pas lieu) et garde le tuteur sur 9rayti.
 
-Projet Web, SUP'COM, encadré par Dr. Maroua Nouioua. **Objectif 4 : finalisation du frontend et optimisation** (après l'Objectif 3, implémentation).
+Projet Web, SUP'COM, encadré par Dr. Maroua Nouioua. **Livrable final** : code source complet (frontend Angular, backend NestJS, base PostgreSQL), vidéo de démonstration et présentation. Le projet s'est construit en quatre objectifs : vision, conception, implémentation, puis finalisation du frontend et optimisation.
 Groupe 9rayti : Iheb Attia.
 
 | | |
 |---|---|
 | **Démo en ligne** (sans installation, données simulées dans le navigateur) | https://iheb1234-afk.github.io/9rayti/ |
 | **Vidéo de démonstration** (2 min 51 s) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
-| **Code** | https://github.com/iheb1234-afk/9rayti |
+| **Code** | https://github.com/iheb1234-afk/9rayti · version livrée : [v1.0.0](https://github.com/iheb1234-afk/9rayti/releases/tag/v1.0.0) |
 | **Suivi des tâches** | [Issues](https://github.com/iheb1234-afk/9rayti/issues?q=is%3Aissue), jalons [« Objectif 3 »](https://github.com/iheb1234-afk/9rayti/milestone/1) et [« Objectif 4 »](https://github.com/iheb1234-afk/9rayti/milestone/2) |
 | **Vidéo des animations** (42 s) | [docs/9rayti-animations.mp4](docs/9rayti-animations.mp4) |
+| **Architecture en schémas** (couches, réservation, états, modèle de données, sécurité) | [docs/architecture.md](docs/architecture.md) |
 | **Documentation de l'API** (une fois lancée) | http://localhost:3000/api/docs |
 
 <p align="center"><img src="docs/captures/objectif4/porte.gif" width="300" alt="La porte bleue de Sidi Bou Saïd s'ouvre sur la plateforme"> <img src="docs/captures/objectif4/accueil.png" width="520" alt="Accueil"></p>
@@ -57,9 +58,11 @@ npm run db:local          # télécharge et démarre un PostgreSQL embarqué (do
 
 ```bash
 cd backend
-npm run start:dev         # crée les tables et les données de démonstration au premier démarrage
+npm run start:dev         # applique les migrations (16 tables) et crée les données de démonstration au premier démarrage
 ```
 
+> Le schéma de la base vient des **migrations versionnées** (`backend/src/database/migrations`), exécutées à chaque démarrage. Après un changement d'entité : `npm run migration:generate -- src/database/migrations/NomDuChangement`, puis ajouter la classe dans `src/database/migrations/index.ts`. Une base créée avant la version 1.0.0 (schéma synchronisé) se vide une fois avec `DROP SCHEMA public CASCADE; CREATE SCHEMA public;`.
+>
 > Pour voir chaque requête SQL envoyée à PostgreSQL : `DB_LOGGING=true npm run start:dev` (c'est ce journal qu'affiche la [vidéo de démonstration](https://iheb1234-afk.github.io/9rayti/video/)).
 
 **Terminal 3 — application Angular** (port 4200)
@@ -87,8 +90,8 @@ Les dates des données de démonstration sont calculées à partir du jour du la
 
 ```bash
 cd backend  && npm test            # 37 tests unitaires (machine à états, délais, argent, classement, masquage)
-cd backend  && npm run test:e2e    # 11 tests de bout en bout (base PostgreSQL lancée)
-cd frontend && npm run test:ci     # 16 tests Angular (Chrome headless)
+cd backend  && npm run test:e2e    # 13 tests de bout en bout (base PostgreSQL lancée)
+cd frontend && npm run test:ci     # 19 tests Angular (Chrome headless)
 cd frontend && npm run build:demo  # build GitHub Pages (mode démo, sans serveur)
 cd frontend && npm run e2e         # 10 parcours Playwright sur le build démo (Chromium, Firefox, WebKit, mobile)
 ```
@@ -123,7 +126,7 @@ Versions : Angular 20.3, NestJS 11, TypeORM 0.3, PostgreSQL 16+, TypeScript 5.9.
 | **Composants réutilisables** | 20 composants (`components/`), 5 directives d'animation (`directives/`), 4 pipes, services par domaine (`core/`) ; une page = un dossier `.ts` / `.html` / `.scss`. |
 | **Animations** | Porte de Sidi Bou Saïd qui s'ouvre (CSS), pétales de bougainvillier, parallaxe des cartes, titres lettre par lettre et effets au défilement (GSAP, chargé seulement au premier défilement), démo du masquage des numéros, transitions entre pages et avatar qui « voyage » de la carte au profil (View Transitions), changement de thème en cercle, confettis à la réservation, boutons magnétiques, cartes en relief. Tout respecte `prefers-reduced-motion`. |
 | **Performance** | Sections de l'accueil différées (`@defer`), GSAP et confettis chargés à la demande, Angular sans zone.js, une seule langue téléchargée, démo hors-ligne chargée à part. Mesures Lighthouse avant / après : [docs/performance.md](docs/performance.md). |
-| **Tests** | 16 tests unitaires front, 37 unitaires et 11 e2e côté API, et **10 parcours Playwright** joués à chaque push sur **Chromium, Firefox, WebKit (Safari) et un téléphone**. |
+| **Tests** | 19 tests unitaires front, 37 unitaires et 13 e2e côté API, et **10 parcours Playwright** joués à chaque push sur **Chromium, Firefox, WebKit (Safari) et un téléphone**. |
 
 <p align="center"><img src="docs/captures/objectif4/anim-porte.png" alt="La porte s'ouvre : cinq images de l'animation"></p>
 <p align="center"><img src="docs/captures/objectif4/anim-anti-fuite.png" alt="Démo anti-fuite : le numéro envoyé est masqué"></p>
@@ -167,6 +170,8 @@ Versions : Angular 20.3, NestJS 11, TypeORM 0.3, PostgreSQL 16+, TypeScript 5.9.
 
 ## 4. Architecture
 
+Schémas détaillés (réservation de bout en bout, états d'une demande, modèle de données, sécurité) : [docs/architecture.md](docs/architecture.md).
+
 ```mermaid
 flowchart LR
   subgraph Navigateur
@@ -199,7 +204,10 @@ flowchart LR
 │   │   ├── users/           photos de profil
 │   │   ├── admin/           validation, signalements, paiements, matières, contact
 │   │   ├── seed/            données de démonstration
-│   │   └── common/          rôles, gardes, argent (millimes)
+│   │   ├── database/        migrations du schéma et source de données de la CLI TypeORM
+│   │   ├── common/          rôles, gardes, argent (millimes)
+│   │   ├── app.setup.ts     réglages communs : préfixe, helmet, CORS, validation
+│   │   └── main.ts          démarrage et documentation Swagger
 │   ├── test/                tests e2e
 │   └── scripts/local-db.mjs PostgreSQL embarqué
 ├── frontend/                application Angular
@@ -277,13 +285,13 @@ Les erreurs sont renvoyées en clair, en français, et affichées telles quelles
 
 | Aspect | Ce qui est fait |
 |---|---|
-| **Tests** | API : **37 tests unitaires** (règles d'état, classement bayésien, masquage des coordonnées…) + **11 tests e2e** sur une vraie base PostgreSQL. Front : **16 tests unitaires** (pipes, gardes, onglets au clavier, masquage) et **10 parcours Playwright** (réservation, messagerie masquée, tuteur, admin, contact, arabe, thème, Ctrl K, menu mobile). Tout est lancé à chaque push par **GitHub Actions**. |
+| **Tests** | API : **37 tests unitaires** (règles d'état, classement bayésien, masquage des coordonnées…) + **13 tests e2e** sur une vraie base PostgreSQL (dont en-têtes de sécurité et limite de connexions). Front : **19 tests unitaires** (pipes, gardes, onglets au clavier, masquage, détection de WebKit) et **10 parcours Playwright** (réservation, messagerie masquée, tuteur, admin, contact, arabe, thème, Ctrl K, menu mobile). Tout est lancé à chaque push par **GitHub Actions**. |
 | **Accessibilité** | Audit **axe-core** (WCAG 2.1 A et AA) sur **26 vues**, chaque page parcourue jusqu'en bas : **0 violation** ([rapport](docs/accessibilite.md), script `frontend/scripts/a11y-audit.mjs`) ; Lighthouse accessibilité 100. Lien « Aller au contenu », focus visible, onglets `tablist` pilotables au clavier (flèches inversées en arabe), dialogues natifs `<dialog>`, recherche rapide en `combobox`, notifications `aria-live`, titres animés lus en entier (`aria-label`), contrastes vérifiés en clair et en sombre, `prefers-reduced-motion` respecté par toutes les animations. Règles d'accessibilité d'angular-eslint actives. |
 | **Responsive** | Du téléphone (360 px) au grand écran : menu plein écran animé, en-tête qui se replie selon la place, grilles qui passent en une colonne, onglets qui défilent, propriétés CSS logiques pour l'arabe. Vérifié par un script : **23 pages × 5 largeurs (360 à 1440 px), aucun débordement horizontal** ([rapport](docs/responsive.md), script `frontend/scripts/responsive-check.mjs`). |
 | **Multi-navigateurs** | Parcours Playwright exécutés en CI sur **Chromium, Firefox, WebKit (moteur de Safari)** et un **téléphone Android émulé** (`frontend/playwright.config.ts`). Les effets récents (View Transitions) ont un repli simple quand le navigateur ne les connaît pas. |
 | **Performance** | Lighthouse, médiane de plusieurs passages (avant → après) : accueil mobile **57 → 80**, ordinateur **90 → 99** ; recherche mobile **70 → 88** ; sessions mobile **68 → 90** ; CLS de l'accueil **0,677 → 0** ([détails](docs/performance.md)). Lazy loading de chaque page, sections de l'accueil en `@defer`, GSAP chargé au premier défilement, Angular **sans zone.js**, `OnPush` et signals partout, polices auto-hébergées, une seule langue téléchargée, mode démo séparé du site. |
 | **Qualité du code** | TypeScript strict des deux côtés, types partagés (`core/models.ts`), une responsabilité par module, DTO validés, ESLint et Prettier (API), messages de commit conventionnels. |
-| **Sécurité** | Mots de passe hachés (bcrypt), JWT signé, rôles vérifiés côté serveur, participants vérifiés pour chaque demande et chaque salle, validation stricte des entrées, CORS limité au front. |
+| **Sécurité** | Mots de passe hachés (bcrypt), JWT signé, rôles vérifiés côté serveur, participants vérifiés pour chaque demande et chaque salle, validation stricte des entrées, CORS limité au front, en-têtes de sécurité HTTP (helmet), connexion et inscription limitées à 10 essais par minute et par adresse. Détail : [docs/architecture.md](docs/architecture.md#5-sécurité). |
 
 ---
 
@@ -320,7 +328,6 @@ Ce qui est volontairement **simulé** dans ce prototype, et ce qu'il faudrait po
 - **Pièce jointe** : seul le nom du fichier est enregistré → stockage d'objets (S3 ou équivalent) avec antivirus.
 - **Vérification des tuteurs** : validée à la main par l'admin, relevé non stocké → téléversement temporaire du relevé, puis suppression.
 - **Visio** : serveur public `meet.jit.si` (il peut demander à l'organisateur de se connecter) → instance Jitsi propre à 9rayti avec jetons JWT, enregistrement du replay automatique.
-- **Schéma de la base** : synchronisé à partir des entités (`synchronize`) pour le prototype → migrations TypeORM versionnées.
 - **Notifications** : en direct dans le site et dans le navigateur → ajouter l'e-mail et le SMS.
 - **Rendu côté serveur** (Angular SSR) pour un premier affichage encore plus rapide sur mobile.
 

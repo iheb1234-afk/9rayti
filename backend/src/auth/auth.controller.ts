@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Put, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags, ApiTooManyRequestsResponse } from '@nestjs/swagger';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { IsIn } from 'class-validator';
 import type { AuthUser } from '../common/roles';
 import { AuthGuard, CurrentUser } from '../common/roles';
@@ -16,13 +17,18 @@ class LangDto {
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  // Inscription et connexion : 10 essais par minute et par adresse IP (contre le forçage de mots de passe).
   @Post('register')
+  @UseGuards(ThrottlerGuard)
+  @ApiTooManyRequestsResponse({ description: 'Trop de tentatives en une minute.' })
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }
 
   @Post('login')
   @HttpCode(200)
+  @UseGuards(ThrottlerGuard)
+  @ApiTooManyRequestsResponse({ description: 'Trop de tentatives en une minute.' })
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
   }

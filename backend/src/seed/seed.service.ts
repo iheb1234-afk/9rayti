@@ -3,7 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { DataSource, EntityManager } from 'typeorm';
-import { ContactMessage } from '../contact/contact.module';
+import { ContactMessage } from '../contact/contact-message.entity';
 import { Favorite } from '../favorites/favorite.entity';
 import { maskContactInfo } from '../messages/contact-masking';
 import { Message } from '../messages/message.entity';
