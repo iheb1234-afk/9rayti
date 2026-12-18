@@ -8,7 +8,7 @@ Groupe 9rayti : Iheb Attia.
 | | |
 |---|---|
 | **Démo en ligne** (sans installation, données simulées dans le navigateur) | https://iheb1234-afk.github.io/9rayti/ |
-| **Vidéo de démonstration** (3 min) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
+| **Vidéo de démonstration** (4 min, commentée en voix off) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
 | **Code** | https://github.com/iheb1234-afk/9rayti · archive du code sans les vidéos : bouton « Code », puis « Download ZIP » |
 | **Suivi des tâches** | [Issues](https://github.com/iheb1234-afk/9rayti/issues?q=is%3Aissue), jalons [« Objectif 3 »](https://github.com/iheb1234-afk/9rayti/milestone/1) et [« Objectif 4 »](https://github.com/iheb1234-afk/9rayti/milestone/2) |
 | **Vidéo des animations** (42 s) | [docs/9rayti-animations.mp4](docs/9rayti-animations.mp4) |
@@ -222,7 +222,7 @@ flowchart LR
 │   ├── e2e/                 parcours Playwright
 │   └── public/i18n/         fr.json · ar.json · en.json (768 clés chacun)
 ├── docs/                    architecture, performance, accessibilité, recherche, captures, vidéo
-├── tools/video/             tournage de la vidéo de démonstration (Playwright, scène, encodage)
+├── tools/video/             tournage de la vidéo de démonstration (Playwright, scène, voix off, encodage)
 └── .github/workflows/       CI (tests) et déploiement de la démo
 ```
 
