@@ -161,6 +161,24 @@ iframe { display: block; width: 1280px; height: 760px; border: 0; background: #f
 .overlay.play .rise { opacity: 1; transform: none; }
 .overlay.play .d1 { transition-delay: .15s; } .overlay.play .d2 { transition-delay: .35s; } .overlay.play .d3 { transition-delay: .6s; }
 .overlay.play .d4 { transition-delay: .85s; } .overlay.play .d5 { transition-delay: 1.1s; } .overlay.play .d6 { transition-delay: 1.35s; }
+
+/* --- v3 : balise de synchronisation (hors image, recadrée au montage), sous-titres mot par mot, volet de transition --- */
+#chapter { transition: none !important; } /* le volet couvre l'écran au moment du changement */
+#beacon { position: fixed; left: 0; top: 1080px; width: 1920px; height: 16px; display: flex; z-index: 999; background: #000; }
+#beacon i { flex: 1; background: #000; }
+#beacon i.on { background: #fff; }
+#cap.k span { color: rgba(255, 255, 255, 0.42); transition: color .12s, text-shadow .2s; }
+#cap.k span.b { font-weight: 600; }
+#cap.k span.on { color: #fff; }
+#cap.k span.b.on { color: var(--soleil); }
+#cap.k span.now { text-shadow: 0 0 20px rgba(233, 178, 58, 0.65); }
+#wipe { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 95; pointer-events: none; overflow: hidden; }
+#wipe i { position: absolute; top: -10%; left: 0; width: 160%; height: 120%; transform: translateX(-160%) skewX(-16deg); }
+#wipe i:nth-child(1) { background: var(--soleil); }
+#wipe i:nth-child(2) { background: #0b2a55; box-shadow: -30px 0 60px rgba(0, 0, 0, .35); }
+#wipe.go i:nth-child(1) { animation: wipe .74s cubic-bezier(.75, 0, .25, 1) both; }
+#wipe.go i:nth-child(2) { animation: wipe .74s .08s cubic-bezier(.75, 0, .25, 1) both; }
+@keyframes wipe { 0% { transform: translateX(-160%) skewX(-16deg); } 100% { transform: translateX(110%) skewX(-16deg); } }
 </style>
 </head>
 <body>
@@ -207,7 +225,7 @@ iframe { display: block; width: 1280px; height: 760px; border: 0; background: #f
       <div><span>Démo en ligne</span>iheb1234-afk.github.io/9rayti</div>
       <div><span>Code source</span>github.com/iheb1234-afk/9rayti</div>
     </div>
-    <div class="foot rise d4">Filmé avec la vraie API et une base PostgreSQL locale, sur les données de démonstration.</div>
+    <div class="foot rise d4">Filmé avec la vraie API et une base PostgreSQL locale, sur les données de démonstration. Voix off : ElevenLabs (elevenlabs.io).</div>
   </div>
 </div>
 <script>
@@ -244,18 +262,38 @@ const stage = {
     $('ch-t').textContent = title;
     $('ch-p').textContent = sub || '';
     $('ch-bar').style.setProperty('--p', `${Math.round((n / total) * 100)}%`);
-    $('chapter').classList.add('show');
+    this.wipe(() => $('chapter').classList.add('show'));
   },
-  chapterHide() { $('chapter').classList.remove('show'); },
+  chapterHide() { this.wipe(() => $('chapter').classList.remove('show')); },
   scene(n, total, title) {
     const s = $('scene');
     s.style.opacity = 0;
     setTimeout(() => { $('scene-num').textContent = `${n} / ${total}`; $('scene-title').textContent = title; s.style.opacity = 1; }, 300);
   },
-  caption(html) {
+  caption(html, words) {
     const p = $('cap');
-    p.style.opacity = 0;
-    setTimeout(() => { p.innerHTML = html; p.style.opacity = 1; }, 300);
+    cancelAnimationFrame(window.__capRaf);
+    if (!words) { p.classList.remove('k'); p.innerHTML = html; return; }
+    p.classList.add('k');
+    p.innerHTML = words.map((w) => `<span${w.b ? ' class="b"' : ''}>${w.h}</span>`).join(' ');
+    const spans = [...p.querySelectorAll('span')];
+    const t0 = performance.now();
+    let cur = -1;
+    const tick = () => {
+      const el = (performance.now() - t0) / 1000;
+      let n = cur;
+      while (n + 1 < words.length && el >= words[n + 1].t) { n++; spans[n].classList.add('on'); }
+      if (n !== cur) { if (cur >= 0) spans[cur].classList.remove('now'); spans[n].classList.add('now'); cur = n; }
+      if (cur < words.length - 1) window.__capRaf = requestAnimationFrame(tick);
+      else setTimeout(() => spans[cur] && spans[cur].classList.remove('now'), 450);
+    };
+    window.__capRaf = requestAnimationFrame(tick);
+  },
+  beacon(n) { [...document.querySelectorAll('#beacon i')].forEach((b, i) => b.classList.toggle('on', ((n >> i) & 1) === 1)); },
+  wipe(mid) {
+    const w = $('wipe');
+    w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
+    if (mid) setTimeout(mid, 400);
   },
   load(path) {
     $('app').src = path;
@@ -333,5 +371,7 @@ const stage = {
 };
 window.stage = stage;
 </script>
+<div id="wipe"><i></i><i></i></div>
+<div id="beacon"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </body>
 </html>

@@ -222,7 +222,7 @@ flowchart LR
 │   ├── e2e/                 parcours Playwright
 │   └── public/i18n/         fr.json · ar.json · en.json (768 clés chacun)
 ├── docs/                    architecture, performance, accessibilité, recherche, captures, vidéo
-├── tools/video/             tournage de la vidéo de démonstration (Playwright, scène, voix off, encodage)
+├── tools/video/             tournage de la vidéo de démonstration (Playwright, scène, voix, sons, montage)
 └── .github/workflows/       CI (tests) et déploiement de la démo
 ```
 
