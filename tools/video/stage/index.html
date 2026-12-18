@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>9rayti — démonstration</title>
+<style>
+@font-face { font-family: 'Readex'; font-weight: 400; src: url('fonts/readex-pro-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Readex'; font-weight: 500; src: url('fonts/readex-pro-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Readex'; font-weight: 600; src: url('fonts/readex-pro-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Readex'; font-weight: 700; src: url('fonts/readex-pro-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Readex'; font-weight: 400; src: url('fonts/readex-pro-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Readex'; font-weight: 700; src: url('fonts/readex-pro-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Mono'; font-weight: 400; src: url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Mono'; font-weight: 600; src: url('fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2'); }
+
+:root {
+  --nuit: #071a36; --bleu: #0d4f9c; --bleu-vif: #5aa2ff; --soleil: #e9b23a; --olivier: #a6c95c; --chaux: #ece4d2;
+  --brique: #f08a74; --txt: #f3f6fb; --muted: #aebbd0; --line: rgba(255, 255, 255, 0.13); --card: rgba(6, 22, 48, 0.86);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--nuit); }
+body { font-family: 'Readex', sans-serif; color: var(--txt); -webkit-font-smoothing: antialiased; }
+#stage {
+  position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  background:
+    radial-gradient(900px 620px at 88% -8%, rgba(233, 178, 58, 0.24), transparent 70%),
+    radial-gradient(1100px 800px at -4% 112%, rgba(90, 162, 255, 0.24), transparent 70%),
+    linear-gradient(150deg, #0a2650 0%, #0c3a7a 55%, #0a2d60 100%);
+}
+#stage::before { content: ''; position: absolute; inset: 0; opacity: 0.055; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='104'%3E%3Cpath d='M18 96V48a24 24 0 0 1 48 0v48' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); background-size: 84px 104px; }
+/* En-tête */
+.top { position: absolute; left: 48px; right: 48px; top: 30px; height: 56px; display: flex; align-items: center; gap: 22px; z-index: 5; pointer-events: none; transition: opacity .5s; }
+.zoomed .top { opacity: 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 28px; letter-spacing: -0.01em; }
+.brand svg { width: 34px; height: 34px; }
+.brand .ar { font-size: 23px; color: var(--chaux); opacity: 0.85; }
+.sep { width: 1px; height: 30px; background: var(--line); }
+.scene { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 500; transition: opacity .35s; }
+.scene .num { display: inline-grid; place-items: center; min-width: 58px; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--soleil); color: #1b1405; font-weight: 700; font-size: 16px; }
+.chips { margin-left: auto; display: flex; gap: 10px; }
+.chips span { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); border: 1px solid var(--line); padding: 6px 14px 6px 10px; border-radius: 18px; background: rgba(255,255,255,0.04); }
+.chips svg { width: 18px; height: 18px; }
+/* Caméra : #cam déplace la fenêtre (mise en page), #win zoome */
+#cam { position: absolute; left: 320px; top: 112px; width: 1280px; height: 804px; z-index: 2; transition: transform 1s cubic-bezier(.22, 1, .36, 1); }
+.split #cam { transform: translateX(-272px); }
+#win { width: 1280px; height: 804px; border-radius: 16px; overflow: hidden; background: #fff; transform-origin: var(--ox, 50%) var(--oy, 50%);
+  transition: transform .95s cubic-bezier(.22, 1, .36, 1); box-shadow: 0 46px 110px -26px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.chrome { height: 44px; background: #eef1f6; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #d8dee8; }
+.chrome i { width: 12px; height: 12px; border-radius: 50%; background: #f26b5b; }
+.chrome i:nth-child(2) { background: #f4bf4f; }
+.chrome i:nth-child(3) { background: #61c454; }
+.url { margin-left: 18px; flex: 1; max-width: 780px; height: 28px; border-radius: 14px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; color: #3b4658; border: 1px solid #d8dee8; }
+.url svg { width: 12px; height: 12px; opacity: .55; }
+.url b { font-weight: 500; color: #8792a3; }
+iframe { display: block; width: 1280px; height: 760px; border: 0; background: #f7f4ec; }
+/* Panneau du chemin d'une requête */
+#flow { position: absolute; left: 1372px; top: 112px; width: 508px; height: 804px; display: flex; flex-direction: column; z-index: 3; pointer-events: none;
+  opacity: 0; transform: translateX(90px); transition: opacity .55s ease, transform .9s cubic-bezier(.22, 1, .36, 1); }
+.split #flow { opacity: 1; transform: none; }
+.fcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; position: relative; overflow: hidden;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6); transition: box-shadow .3s, border-color .3s; }
+.fcard.on { border-color: rgba(233, 178, 58, 0.85); box-shadow: 0 0 0 4px rgba(233, 178, 58, 0.16), 0 24px 60px -24px rgba(0, 0, 0, 0.6); }
+.fcard h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--chaux); }
+.fcard h3 .n { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--soleil); color: #1b1405; font-size: 14px; display: grid; place-items: center; letter-spacing: 0; }
+.fcard h3 svg { width: 20px; height: 20px; flex: none; }
+.fcard h3 small { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.wire { height: 36px; flex: none; position: relative; }
+.wire::before { content: ''; position: absolute; left: 50%; top: 3px; bottom: 9px; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, 0.28); }
+.wire::after { content: ''; position: absolute; left: 50%; bottom: 2px; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid rgba(255, 255, 255, 0.45); border-bottom: 0; }
+.wire .lab { position: absolute; left: calc(50% + 14px); top: 8px; font-size: 13.5px; color: var(--muted); }
+.wire .dot { position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--soleil); box-shadow: 0 0 14px var(--soleil); opacity: 0; }
+.wire .dot.go { animation: down .5s ease-in-out; }
+@keyframes down { 0% { top: 0; opacity: 1; } 100% { top: 22px; opacity: 1; } }
+.http { flex: none; height: 214px; }
+.http ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.http li { display: grid; grid-template-columns: 64px 1fr auto 66px; align-items: center; gap: 8px; height: 30px; padding: 0 9px; border-radius: 8px; font-family: 'Mono', monospace; font-size: 14px; animation: slide .35s ease-out; }
+.http li.new { background: rgba(233, 178, 58, 0.16); }
+.http li code { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #e1e9f5; }
+.http .m { font-family: 'Readex'; font-weight: 600; font-size: 12.5px; text-align: center; border-radius: 6px; padding: 2px 0; color: #fff; }
+.m.GET { background: #2f6fbf; } .m.POST { background: #4f7a1f; } .m.PATCH, .m.PUT { background: #9a6a10; } .m.DELETE { background: #a33b2b; } .m.SSE { background: #6b3fa0; }
+.http .st { font-weight: 600; color: var(--olivier); }
+.http .st.wait { color: var(--muted); font-weight: 400; }
+.http .st.err { color: var(--brique); }
+.http .ms { color: var(--muted); text-align: right; font-size: 13px; }
+.http pre { margin: 8px 0 0; padding: 8px 11px; border-radius: 9px; background: rgba(0, 0, 0, 0.3); font-family: 'Mono', monospace; font-size: 13px; line-height: 1.5; color: #d3ddeb; white-space: pre-wrap; word-break: break-all; max-height: 62px; overflow: hidden; }
+.http pre:empty { display: none; }
+.http pre .k { color: var(--soleil); }
+.http pre .dir { color: var(--muted); }
+@keyframes slide { from { opacity: 0; transform: translateY(8px); } }
+.sql { flex: none; height: 300px; }
+.sql ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sql li { font-family: 'Mono', monospace; font-size: 13.5px; line-height: 1.45; color: #d1dbea; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.26); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; animation: slide .3s ease-out; }
+.sql li.tx { background: rgba(166, 201, 92, 0.18); color: #dcedb4; font-weight: 600; -webkit-line-clamp: 1; }
+.sql li.w { border-left: 3px solid var(--soleil); }
+.sql li.note { background: none; color: var(--muted); font-family: 'Readex'; font-size: 13.5px; padding: 0 10px; -webkit-line-clamp: 1; }
+.sql b { color: #93bfff; font-weight: 600; }
+.sql i { color: var(--soleil); font-style: normal; }
+.sql u { text-decoration: none; color: #f5ab98; }
+.sql em { color: var(--muted); font-style: normal; }
+.sql .empty { color: var(--muted); font-family: 'Readex'; font-size: 14px; }
+.db { flex: 1; }
+.db .q { font-family: 'Mono', monospace; font-size: 12.5px; color: var(--muted); margin: -2px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.db th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 4px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db td { padding: 6px 7px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Mono', monospace; font-size: 13.5px; color: #e1e9f5; }
+.db table.compact td { padding: 3px 7px; font-size: 12.5px; }
+.db tr.hi td { background: rgba(233, 178, 58, 0.17); color: #fff; }
+.db tr.hi td:first-child { box-shadow: inset 3px 0 0 var(--soleil); }
+.db td s { color: var(--muted); }
+.db td .to { color: var(--soleil); font-weight: 600; }
+.db tbody tr { animation: slide .35s ease-out; }
+.db .note { margin-top: 9px; font-size: 14px; color: var(--muted); }
+/* Sous-titres */
+#capbox { position: absolute; left: 160px; width: 1600px; top: 940px; height: 104px; display: flex; align-items: center; justify-content: center; z-index: 6; pointer-events: none; }
+#cap { margin: 0; max-width: 1600px; padding: 15px 34px; border-radius: 20px; background: rgba(4, 14, 32, 0.66); border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 27px; line-height: 1.4; text-align: center; transition: opacity .3s; box-shadow: 0 16px 40px -18px rgba(0,0,0,.6); }
+#cap:empty { opacity: 0; }
+#cap b { color: var(--soleil); font-weight: 600; }
+/* Curseur */
+#cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; z-index: 50; pointer-events: none; transform: translate(960px, 520px); transition-property: transform; transition-timing-function: cubic-bezier(.45, .05, .25, 1); opacity: 0; }
+#cursor svg { width: 28px; height: 28px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
+#cursor .ring { position: absolute; left: -16px; top: -16px; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--soleil); opacity: 0; }
+#cursor .ring.go { animation: ring .45s ease-out; }
+@keyframes ring { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+/* Carte de chapitre */
+#chapter { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: center; padding-left: 220px; gap: 10px; pointer-events: none;
+  background: radial-gradient(900px 620px at 88% -8%, rgba(233, 178, 58, 0.20), transparent 70%), linear-gradient(150deg, #0a2650 0%, #0c3a7a 60%, #0a2d60 100%);
+  opacity: 0; transition: opacity .45s ease; }
+#chapter::before { content: ''; position: absolute; inset: 0; opacity: 0.055; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='104'%3E%3Cpath d='M18 96V48a24 24 0 0 1 48 0v48' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); background-size: 84px 104px; }
+#chapter.show { opacity: 1; }
+#chapter .big { position: relative; font-size: 190px; font-weight: 700; line-height: .95; color: var(--soleil); letter-spacing: -6px; opacity: 0; transform: translateY(36px); transition: opacity .6s .05s, transform .8s .05s cubic-bezier(.22, 1, .36, 1); }
+#chapter h2 { position: relative; margin: 0; font-size: 78px; font-weight: 700; letter-spacing: -1.5px; opacity: 0; transform: translateY(36px); transition: opacity .6s .15s, transform .8s .15s cubic-bezier(.22, 1, .36, 1); }
+#chapter p { position: relative; margin: 10px 0 0; max-width: 1300px; font-size: 32px; line-height: 1.4; color: var(--muted); opacity: 0; transform: translateY(36px); transition: opacity .6s .25s, transform .8s .25s cubic-bezier(.22, 1, .36, 1); }
+#chapter.show .big, #chapter.show h2, #chapter.show p { opacity: 1; transform: none; }
+#chapter .bar { position: absolute; left: 220px; bottom: 150px; width: 1480px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+#chapter .bar i { display: block; height: 100%; width: var(--p, 10%); background: var(--soleil); transition: width .9s .2s cubic-bezier(.22, 1, .36, 1); }
+/* Ouverture et fin */
+.overlay { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(1000px 640px at 50% 38%, #164181, #071a36 72%); transition: opacity .6s; }
+.overlay::before { content: ''; position: absolute; inset: 0; opacity: 0.05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='104'%3E%3Cpath d='M18 96V48a24 24 0 0 1 48 0v48' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); background-size: 84px 104px; }
+.overlay.hidden { opacity: 0; pointer-events: none; }
+.overlay > * { position: relative; }
+.overlay .logo { display: flex; align-items: center; gap: 18px; font-size: 96px; font-weight: 700; letter-spacing: -0.02em; }
+.overlay .logo svg { width: 104px; height: 104px; }
+.overlay .logo .ar { font-size: 64px; color: var(--chaux); }
+.overlay h1 { margin: 34px 0 12px; font-size: 54px; font-weight: 600; letter-spacing: -0.01em; }
+.overlay h1 em { font-style: normal; color: var(--soleil); }
+.overlay p { margin: 0; font-size: 28px; color: var(--muted); }
+.overlay .chain { margin-top: 60px; display: flex; align-items: center; }
+.overlay .node { width: 320px; height: 140px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.overlay .node svg { width: 38px; height: 38px; margin-bottom: 4px; }
+.overlay .node b { font-size: 30px; font-weight: 600; }
+.overlay .node small { font-size: 18px; color: var(--muted); }
+.overlay .arrow { width: 130px; height: 2px; background: rgba(255, 255, 255, 0.32); position: relative; }
+.overlay .arrow::after { content: ''; position: absolute; right: -2px; top: -6px; border: 7px solid transparent; border-left: 10px solid rgba(255, 255, 255, 0.5); }
+.overlay .arrow span { position: absolute; top: -32px; left: -20px; right: -20px; font-size: 16px; color: var(--muted); }
+.overlay .foot { position: absolute; bottom: 60px; font-size: 21px; color: var(--muted); }
+.overlay .links { margin-top: 46px; display: grid; gap: 16px; font-size: 30px; }
+.overlay .links span { color: var(--muted); margin-right: 14px; font-size: 22px; }
+.rise { opacity: 0; transform: translateY(28px); transition: opacity .7s, transform .9s cubic-bezier(.22, 1, .36, 1); }
+.overlay.play .rise { opacity: 1; transform: none; }
+.overlay.play .d1 { transition-delay: .15s; } .overlay.play .d2 { transition-delay: .35s; } .overlay.play .d3 { transition-delay: .6s; }
+.overlay.play .d4 { transition-delay: .85s; } .overlay.play .d5 { transition-delay: 1.1s; } .overlay.play .d6 { transition-delay: 1.35s; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header class="top">
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 96 V44 A42 42 0 0 1 92 44 V96 Z" fill="#E9B23A"/><text x="50" y="80" text-anchor="middle" font-size="62" font-weight="700" font-family="Readex" fill="#0b2a55">9</text></svg><span>rayti</span><span class="ar">قرايتي</span></div>
+    <div class="sep"></div>
+    <div class="scene" id="scene"><span class="num" id="scene-num">1 / 9</span><span id="scene-title">Accueil</span></div>
+    <div class="chips"><span><svg viewBox="0 0 24 24" fill="none" stroke="#ff4f6d" stroke-width="2"><path d="M12 2 3 5.5l1.4 12L12 22l7.6-4.5L21 5.5z"/><path d="m8.5 16 3.5-9 3.5 9M9.8 13h4.4"/></svg>Angular 20</span><span><svg viewBox="0 0 24 24" fill="none" stroke="#ff5577" stroke-width="2"><path d="M12 2 4 6.5v11L12 22l8-4.5v-11z"/><path d="M12 7v10M8 9.5l8 5M16 9.5l-8 5"/></svg>NestJS 11</span><span><svg viewBox="0 0 24 24" fill="none" stroke="#8cc4ff" stroke-width="2"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>PostgreSQL 16</span></div>
+  </header>
+  <div id="cam"><section id="win">
+    <div class="chrome"><i></i><i></i><i></i>
+      <div class="url"><svg viewBox="0 0 24 24"><path fill="#3b4658" d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg><span id="url"><b>localhost:8092</b>/</span></div>
+    </div>
+    <iframe id="app" src="about:blank" title="9rayti"></iframe>
+  </section></div>
+  <aside id="flow">
+    <div class="fcard http" id="c-http"><h3><span class="n">1</span><svg viewBox="0 0 24 24" fill="none" stroke="#ff4f6d" stroke-width="2"><path d="M12 2 3 5.5l1.4 12L12 22l7.6-4.5L21 5.5z"/><path d="m8.5 16 3.5-9 3.5 9M9.8 13h4.4"/></svg>Requête HTTP <small>Angular → NestJS</small></h3><ol id="http"></ol><pre id="body"></pre></div>
+    <div class="wire" id="w1"><span class="dot"></span><span class="lab">TypeORM</span></div>
+    <div class="fcard sql" id="c-sql"><h3><span class="n">2</span><svg viewBox="0 0 24 24" fill="none" stroke="#ff5577" stroke-width="2"><path d="M12 2 4 6.5v11L12 22l8-4.5v-11z"/><path d="M12 7v10M8 9.5l8 5M16 9.5l-8 5"/></svg>SQL exécuté <small>NestJS → PostgreSQL</small></h3><ol id="sql"><li class="empty">En attente d'une requête…</li></ol></div>
+    <div class="wire" id="w2"><span class="dot"></span><span class="lab">lignes relues</span></div>
+    <div class="fcard db" id="c-db"><h3><span class="n">3</span><svg viewBox="0 0 24 24" fill="none" stroke="#8cc4ff" stroke-width="2"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Dans la base <small id="db-title">PostgreSQL</small></h3><div class="q" id="db-q"></div><table id="db"></table><div class="note" id="db-note"></div></div>
+  </aside>
+  <div id="capbox"><p id="cap"></p></div>
+  <div id="cursor"><svg viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.7L21 10.8z" fill="#fff" stroke="#0b1a33" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="ring"></div></div>
+  <div id="chapter"><div class="big" id="ch-n">01</div><h2 id="ch-t">Accueil</h2><p id="ch-p"></p><div class="bar"><i id="ch-bar"></i></div></div>
+  <div class="overlay" id="intro">
+    <div class="logo rise d1"><svg viewBox="0 0 100 100" ><path d="M8 96 V44 A42 42 0 0 1 92 44 V96 Z" fill="#E9B23A"/><text x="50" y="80" text-anchor="middle" font-size="62" font-weight="700" font-family="Readex" fill="#0b2a55">9</text></svg><span>rayti</span><span class="ar">قرايتي</span></div>
+    <h1 class="rise d2">Démonstration : <em>l'interface, l'API et la base de données</em></h1>
+    <p class="rise d3">Ce qui se passe derrière chaque clic, du navigateur jusqu'à PostgreSQL.</p>
+    <div class="chain">
+      <div class="node rise d4"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4f6d" stroke-width="2"><path d="M12 2 3 5.5l1.4 12L12 22l7.6-4.5L21 5.5z"/><path d="m8.5 16 3.5-9 3.5 9M9.8 13h4.4"/></svg><b>Angular 20</b><small>interface, 3 langues</small></div>
+      <div class="arrow rise d5"><span>HTTP + jeton JWT</span></div>
+      <div class="node rise d5"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5577" stroke-width="2"><path d="M12 2 4 6.5v11L12 22l8-4.5v-11z"/><path d="M12 7v10M8 9.5l8 5M16 9.5l-8 5"/></svg><b>NestJS 11</b><small>API REST, règles métier</small></div>
+      <div class="arrow rise d6"><span>SQL (TypeORM)</span></div>
+      <div class="node rise d6"><svg viewBox="0 0 24 24" fill="none" stroke="#8cc4ff" stroke-width="2"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><b>PostgreSQL 16</b><small>16 tables</small></div>
+    </div>
+    <div class="foot">Groupe 9rayti — Iheb Attia · SUP'COM · Projet Web, encadré par Dr. Maroua Nouioua · décembre 2026</div>
+  </div>
+  <div class="overlay hidden" id="outro">
+    <div class="logo rise d1"><svg viewBox="0 0 100 100" ><path d="M8 96 V44 A42 42 0 0 1 92 44 V96 Z" fill="#E9B23A"/><text x="50" y="80" text-anchor="middle" font-size="62" font-weight="700" font-family="Readex" fill="#0b2a55">9</text></svg><span>rayti</span><span class="ar">قرايتي</span></div>
+    <h1 class="rise d2">Merci !</h1>
+    <div class="links rise d3">
+      <div><span>Démo en ligne</span>iheb1234-afk.github.io/9rayti</div>
+      <div><span>Code source</span>github.com/iheb1234-afk/9rayti</div>
+    </div>
+    <div class="foot rise d4">Filmé avec la vraie API et une base PostgreSQL locale, sur les données de démonstration.</div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const KW = /\b(START TRANSACTION|COMMIT|ROLLBACK|SELECT|FROM|WHERE|INSERT INTO|VALUES|UPDATE|SET|DELETE FROM|INNER JOIN|LEFT JOIN|JOIN|ON|ORDER BY|GROUP BY|LIMIT|AND|OR|RETURNING|FOR UPDATE|FOR NO KEY UPDATE|OF|COUNT|SUM|DISTINCT|AS|IN|IS|NOT|NULL|DESC|ASC|DEFAULT|CASE|WHEN|THEN|ELSE|END|COALESCE|date_trunc)\b/g;
+function hl(sql) {
+  let h = esc(sql);
+  h = h.replace(/(--.*)$/, '<em>$1</em>');
+  h = h.replace(/("[a-z_]+")(?=[\s(,.]|$)/g, (m) => (/^"(demande|compte|creneau|profil_tuteur|matiere|tarif|notification|message|mouvement_credit|avis|favori|session_examen|place|document|photo_profil|message_contact)"$/.test(m) ? `<i>${m}</i>` : m));
+  h = h.replace(KW, '<b>$1</b>');
+  h = h.replace(/(\$\d+)/g, '<u>$1</u>');
+  return h;
+}
+let urlTimer = null;
+const CAM = { left: 320, top: 112, split: -272 };
+const stage = {
+  split(on) { $('stage').classList.toggle('split', !!on); },
+  // Zoom sur un point de la scène (coordonnées de la page de mise en scène), puis retour à 1.
+  zoom(px, py, s) {
+    const win = $('win');
+    const tx = $('stage').classList.contains('split') ? CAM.split : 0;
+    $('stage').classList.toggle('zoomed', !!(s && s !== 1));
+    if (s && s !== 1) {
+      win.style.setProperty('--ox', `${px - CAM.left - tx}px`);
+      win.style.setProperty('--oy', `${py - CAM.top}px`);
+      win.style.transform = `scale(${s})`;
+    } else {
+      win.style.transform = 'none';
+    }
+  },
+  chapter(n, total, title, sub) {
+    $('ch-n').textContent = String(n).padStart(2, '0');
+    $('ch-t').textContent = title;
+    $('ch-p').textContent = sub || '';
+    $('ch-bar').style.setProperty('--p', `${Math.round((n / total) * 100)}%`);
+    $('chapter').classList.add('show');
+  },
+  chapterHide() { $('chapter').classList.remove('show'); },
+  scene(n, total, title) {
+    const s = $('scene');
+    s.style.opacity = 0;
+    setTimeout(() => { $('scene-num').textContent = `${n} / ${total}`; $('scene-title').textContent = title; s.style.opacity = 1; }, 300);
+  },
+  caption(html) {
+    const p = $('cap');
+    p.style.opacity = 0;
+    setTimeout(() => { p.innerHTML = html; p.style.opacity = 1; }, 300);
+  },
+  load(path) {
+    $('app').src = path;
+  },
+  watchUrl() {
+    clearInterval(urlTimer);
+    urlTimer = setInterval(() => {
+      try {
+        const l = $('app').contentWindow.location;
+        if (l.href === 'about:blank') return;
+        $('url').innerHTML = `<b>${esc(l.host)}</b>${esc(decodeURIComponent(l.pathname + l.search))}`;
+      } catch { /* autre origine : l'adresse est posée à la main */ }
+    }, 150);
+  },
+  url(host, path) { clearInterval(urlTimer); $('url').innerHTML = `<b>${esc(host)}</b>${esc(path)}`; },
+  http(e) {
+    const ol = $('http');
+    let li = ol.querySelector(`[data-id="${e.id}"]`);
+    if (!li) {
+      ol.querySelectorAll('li.new').forEach((x) => x.classList.remove('new'));
+      li = document.createElement('li');
+      li.dataset.id = e.id;
+      li.className = 'new';
+      ol.appendChild(li);
+      while (ol.children.length > 4) ol.firstElementChild.remove();
+      stage.pulse('req');
+    }
+    const st = e.status == null ? '<span class="st wait">…</span>' : `<span class="st ${e.status >= 400 ? 'err' : ''}">${esc(e.status)}</span>`;
+    li.innerHTML = `<span class="m ${e.method}">${e.method}</span><code>${esc(e.path)}</code>${st}<span class="ms">${e.ms != null ? e.ms + ' ms' : ''}</span>`;
+    if (e.status != null && e.status !== 'SSE') stage.pulse('res');
+  },
+  body(lines) {
+    $('body').innerHTML = (lines || []).map((l) => `<span class="dir">${esc(l[0])}</span> ${esc(l[1]).replace(/(&quot;|")([a-zA-Z]+)\1(?=:)/g, '<span class="k">"$2"</span>')}`).join('\n');
+  },
+  sql(items) {
+    const ol = $('sql');
+    ol.innerHTML = '';
+    for (const it of items) {
+      const li = document.createElement('li');
+      if (it.startsWith('-- ')) { li.className = 'note'; li.textContent = it.slice(3); ol.appendChild(li); continue; }
+      if (/^(START TRANSACTION|COMMIT|ROLLBACK)/.test(it)) li.className = 'tx';
+      else if (/^(INSERT|UPDATE|DELETE)/.test(it) || /FOR UPDATE/.test(it)) li.className = 'w';
+      li.innerHTML = hl(it);
+      ol.appendChild(li);
+    }
+    if (items.length) stage.pulse('sql');
+  },
+  table(t) {
+    $('db-title').textContent = t.title;
+    $('db-q').innerHTML = t.query ? esc(t.query) : '';
+    const head = `<thead><tr>${t.cols.map((c, i) => `<th style="width:${(t.widths || [])[i] || 'auto'}">${esc(c)}</th>`).join('')}</tr></thead>`;
+    const body = t.rows.map((r, i) => `<tr class="${i === t.hi ? 'hi' : ''}">${r.map((c) => `<td>${c && typeof c === 'object' ? `<s>${esc(c.from)}</s> → <span class="to">${esc(c.to)}</span>` : esc(c ?? '∅')}</td>`).join('')}</tr>`).join('');
+    $('db').innerHTML = head + `<tbody>${body}</tbody>`;
+    $('db').className = t.compact ? 'compact' : '';
+    $('db-note').innerHTML = t.note || '';
+    stage.pulse('db');
+  },
+  pulse(kind) {
+    const card = (id, ms = 900) => { const n = $(id); n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), ms); };
+    const dot = (id) => { const d = $(id).querySelector('.dot'); d.classList.remove('go'); void d.offsetWidth; d.classList.add('go'); };
+    if (kind === 'req' || kind === 'res') card('c-http');
+    if (kind === 'sql') { dot('w1'); setTimeout(() => card('c-sql', 1100), 350); }
+    if (kind === 'db') { dot('w2'); setTimeout(() => card('c-db', 1300), 350); }
+  },
+  cursorShow(v) { $('cursor').style.opacity = v ? 1 : 0; },
+  cursor(x, y, ms) {
+    const c = $('cursor');
+    c.style.transitionDuration = `${ms}ms`;
+    c.style.transform = `translate(${x - 4}px, ${y - 3}px)`;
+  },
+  click() { const r = document.querySelector('#cursor .ring'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); },
+  intro(v) { const o = $('intro'); o.classList.toggle('hidden', !v); requestAnimationFrame(() => o.classList.toggle('play', !!v)); },
+  outro(v) { const o = $('outro'); o.classList.toggle('hidden', !v); setTimeout(() => o.classList.toggle('play', !!v), 50); },
+  clearPanel() { $('http').innerHTML = ''; $('body').innerHTML = ''; $('sql').innerHTML = '<li class="empty">En attente d\'une requête…</li>'; $('db').innerHTML = ''; $('db-q').textContent = ''; $('db-note').textContent = ''; $('db-title').textContent = 'PostgreSQL'; },
+};
+window.stage = stage;
+</script>
+</body>
+</html>
