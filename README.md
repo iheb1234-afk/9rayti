@@ -91,7 +91,7 @@ Les dates des données de démonstration sont calculées à partir du jour du la
 ```bash
 cd backend  && npm test            # 37 tests unitaires (machine à états, délais, argent, classement, masquage)
 cd backend  && npm run test:e2e    # 13 tests de bout en bout (base PostgreSQL lancée)
-cd frontend && npm run test:ci     # 19 tests Angular (Chrome headless)
+cd frontend && npm run test:ci     # 20 tests Angular (Chrome headless)
 cd frontend && npm run build:demo  # build GitHub Pages (mode démo, sans serveur)
 cd frontend && npm run e2e         # 10 parcours Playwright sur le build démo (Chromium, Firefox, WebKit, mobile)
 ```
@@ -126,7 +126,7 @@ Versions : Angular 20.3, NestJS 11, TypeORM 0.3, PostgreSQL 16+, TypeScript 5.9.
 | **Composants réutilisables** | 20 composants (`components/`), 5 directives d'animation (`directives/`), 4 pipes, services par domaine (`core/`) ; une page = un dossier `.ts` / `.html` / `.scss`. |
 | **Animations** | Porte de Sidi Bou Saïd qui s'ouvre (CSS), pétales de bougainvillier, parallaxe des cartes, titres lettre par lettre et effets au défilement (GSAP, chargé seulement au premier défilement), démo du masquage des numéros, transitions entre pages et avatar qui « voyage » de la carte au profil (View Transitions), changement de thème en cercle, confettis à la réservation, boutons magnétiques, cartes en relief. Tout respecte `prefers-reduced-motion`. |
 | **Performance** | Sections de l'accueil différées (`@defer`), GSAP et confettis chargés à la demande, Angular sans zone.js, une seule langue téléchargée, démo hors-ligne chargée à part. Mesures Lighthouse avant / après : [docs/performance.md](docs/performance.md). |
-| **Tests** | 19 tests unitaires front, 37 unitaires et 13 e2e côté API, et **10 parcours Playwright** joués à chaque push sur **Chromium, Firefox, WebKit (Safari) et un téléphone**. |
+| **Tests** | 20 tests unitaires front, 37 unitaires et 13 e2e côté API, et **10 parcours Playwright** joués à chaque push sur **Chromium, Firefox, WebKit (Safari) et un téléphone**. |
 
 <p align="center"><img src="docs/captures/objectif4/anim-porte.png" alt="La porte s'ouvre : cinq images de l'animation"></p>
 <p align="center"><img src="docs/captures/objectif4/anim-anti-fuite.png" alt="Démo anti-fuite : le numéro envoyé est masqué"></p>
@@ -286,7 +286,7 @@ Les erreurs sont renvoyées en clair, en français, et affichées telles quelles
 
 | Aspect | Ce qui est fait |
 |---|---|
-| **Tests** | API : **37 tests unitaires** (règles d'état, classement bayésien, masquage des coordonnées…) + **13 tests e2e** sur une vraie base PostgreSQL (dont en-têtes de sécurité et limite de connexions). Front : **19 tests unitaires** (pipes, gardes, onglets au clavier, masquage, détection de WebKit) et **10 parcours Playwright** (réservation, messagerie masquée, tuteur, admin, contact, arabe, thème, Ctrl K, menu mobile). Tout est lancé à chaque push par **GitHub Actions**. |
+| **Tests** | API : **37 tests unitaires** (règles d'état, classement bayésien, masquage des coordonnées…) + **13 tests e2e** sur une vraie base PostgreSQL (dont en-têtes de sécurité et limite de connexions). Front : **20 tests unitaires** (pipes, gardes, onglets au clavier et en arabe, masquage, détection de WebKit) et **10 parcours Playwright** (réservation, messagerie masquée, tuteur, admin, contact, arabe, thème, Ctrl K, menu mobile). Tout est lancé à chaque push par **GitHub Actions**. |
 | **Accessibilité** | Audit **axe-core** (WCAG 2.1 A et AA) sur **26 vues**, chaque page parcourue jusqu'en bas : **0 violation** ([rapport](docs/accessibilite.md), script `frontend/scripts/a11y-audit.mjs`) ; Lighthouse accessibilité 100. Lien « Aller au contenu », focus visible, onglets `tablist` pilotables au clavier (flèches inversées en arabe), dialogues natifs `<dialog>`, recherche rapide en `combobox`, notifications `aria-live`, titres animés lus en entier (`aria-label`), contrastes vérifiés en clair et en sombre, `prefers-reduced-motion` respecté par toutes les animations. Règles d'accessibilité d'angular-eslint actives. |
 | **Responsive** | Du téléphone (360 px) au grand écran : menu plein écran animé, en-tête qui se replie selon la place, grilles qui passent en une colonne, onglets qui défilent, propriétés CSS logiques pour l'arabe. Vérifié par un script : **23 pages × 5 largeurs (360 à 1440 px), aucun débordement horizontal** ([rapport](docs/responsive.md), script `frontend/scripts/responsive-check.mjs`). |
 | **Multi-navigateurs** | Parcours Playwright exécutés en CI sur **Chromium, Firefox, WebKit (moteur de Safari)** et un **téléphone Android émulé** (`frontend/playwright.config.ts`). Les effets récents (View Transitions) ont un repli simple quand le navigateur ne les connaît pas. |
