@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
@@ -10,6 +11,7 @@ import { CatalogModule } from './catalog/catalog.module';
 import { Subject } from './catalog/subject.entity';
 import { ContactModule } from './contact/contact.module';
 import { CreditsModule } from './credits/credits.module';
+import { MIGRATIONS } from './database/migrations';
 import { ExamSessionsModule } from './exam-sessions/exam-sessions.module';
 import { FavoritesModule } from './favorites/favorites.module';
 import { MessagesModule } from './messages/messages.module';
@@ -26,8 +28,10 @@ import { UsersController } from './users/users.controller';
       type: 'postgres',
       url: process.env.DATABASE_URL ?? 'postgres://rayti:rayti@localhost:5433/rayti',
       autoLoadEntities: true,
-      // Prototype : le schéma suit les entités. En production : migrations TypeORM.
-      synchronize: process.env.DB_SYNC !== 'false',
+      // Le schéma vient des migrations versionnées (src/database/migrations), exécutées au démarrage.
+      synchronize: false,
+      migrations: MIGRATIONS,
+      migrationsRun: true,
       ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
       // DB_LOGGING=true affiche chaque requête SQL envoyée à PostgreSQL (démonstration, débogage).
       logging: process.env.DB_LOGGING === 'true' ? ['query', 'error'] : ['error'],
@@ -39,6 +43,11 @@ import { UsersController } from './users/users.controller';
       signOptions: { expiresIn: '7d' },
     }),
     ScheduleModule.forRoot(),
+    // Limite de requêtes par adresse IP, appliquée à la connexion et à l'inscription (auth.controller.ts).
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: Number(process.env.AUTH_RATE_LIMIT ?? 10) }],
+      errorMessage: 'Trop de tentatives. Réessaie dans une minute.',
+    }),
     TypeOrmModule.forFeature([User, Subject, ProfilePhoto]),
     NotificationsModule,
     CreditsModule,
