@@ -30,19 +30,42 @@ const RULES: RegExp[] = [
   /(?:\+|00)?\d(?:[\s.\-/]*\d){7,}/g,
 ];
 
+/**
+ * Dates (19/12/2026, 05-01-27) et années universitaires (2025/2026) : ce ne sont pas des numéros
+ * de téléphone. On les met de côté avant d'appliquer les règles, puis on les remet. Une suite plus
+ * longue (06.12.34.56.78) n'est pas une date : elle reste masquée.
+ */
+const DATE = /(?<!\d\s?[/.-]?\s?)(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(?!\s?[/.-]?\s?\d)/g;
+const SCHOOL_YEAR = /(?<!\d\s?[/.-]?\s?)(20\d\d)\s?[/-]\s?(20\d\d)(?!\s?[/.-]?\s?\d)/g;
+
+function setDatesAside(text: string): { text: string; kept: string[] } {
+  const kept: string[] = [];
+  const keep = (s: string) => `\uE000${String.fromCharCode(0xe100 + kept.push(s) - 1)}\uE001`;
+  text = text.replace(DATE, (m: string, d: string, _sep: string, mo: string) =>
+    +d >= 1 && +d <= 31 && +mo >= 1 && +mo <= 12 ? keep(m) : m,
+  );
+  text = text.replace(SCHOOL_YEAR, (m: string, a: string, b: string) => (+b === +a + 1 ? keep(m) : m));
+  return { text, kept };
+}
+
+function putDatesBack(text: string, kept: string[]): string {
+  return text.replace(/\uE000([\uE100-\uEFFF])\uE001/g, (_: string, c: string) => kept[c.charCodeAt(0) - 0xe100]);
+}
+
 export interface MaskResult {
   text: string;
   masked: boolean;
 }
 
 export function maskContactInfo(input: string): MaskResult {
-  let text = normalizeDigits(input);
+  const aside = setDatesAside(normalizeDigits(input));
+  let text = aside.text;
   for (const rule of RULES) {
     text = text.replace(rule, (match: string, lead?: string) =>
       typeof lead === 'string' && match.startsWith(lead) && rule.source.startsWith('(^|') ? `${lead}${MASK}` : MASK,
     );
   }
   // Les masques collés (« ••• ••• ») sont fusionnés pour rester lisibles.
-  text = text.replace(new RegExp(`(?:${MASK}\\s*){2,}`, 'g'), `${MASK} `).trim();
+  text = putDatesBack(text.replace(new RegExp(`(?:${MASK}\\s*){2,}`, 'g'), `${MASK} `).trim(), aside.kept);
   return { text, masked: text !== normalizeDigits(input).trim() };
 }
