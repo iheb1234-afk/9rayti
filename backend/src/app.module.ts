@@ -1,3 +1,4 @@
+import { AdvisorModule } from './advisor/advisor.module';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -52,6 +53,7 @@ import { UsersController } from './users/users.controller';
     NotificationsModule,
     CreditsModule,
     CatalogModule,
+    AdvisorModule,
     RequestsModule,
     ExamSessionsModule,
     AdminModule,

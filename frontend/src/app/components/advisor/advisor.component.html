@@ -1,0 +1,66 @@
+<section class="card adv" aria-labelledby="adv-h">
+  <div class="adv-head">
+    <span class="adv-ic" aria-hidden="true"><app-icon name="sparkles" /></span>
+    <div>
+      <h2 id="adv-h">{{ 'advisor.title' | transloco }}</h2>
+      <p class="small muted">{{ 'advisor.lead' | transloco }}</p>
+    </div>
+  </div>
+
+  <form (submit)="$event.preventDefault(); ask()">
+    <label class="sr-only" for="adv-need">{{ 'advisor.label' | transloco }}</label>
+    <textarea
+      id="adv-need"
+      rows="2"
+      maxlength="500"
+      [placeholder]="'advisor.placeholder' | transloco"
+      [value]="need()"
+      (input)="need.set($any($event.target).value)"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+    <div class="adv-row">
+      <div class="chips" role="group" [attr.aria-label]="'advisor.examples' | transloco">
+        @for (k of examples; track k) {
+          <button type="button" class="chip" [disabled]="busy()" (click)="useExample(k)">
+            {{ 'advisor.ex.' + k | transloco }}
+          </button>
+        }
+      </div>
+      <button type="submit" class="btn" [disabled]="!ready()">
+        <app-icon name="sparkles" />
+        {{ (busy() ? 'advisor.thinking' : 'advisor.ask') | transloco }}
+      </button>
+    </div>
+  </form>
+
+  <div class="adv-out" aria-live="polite">
+    @if (busy()) {
+      <div class="skeleton" style="height: 18px; width: 70%; margin-top: 18px"></div>
+      <div class="skeleton" style="height: 118px; margin-top: 14px"></div>
+    } @else if (error(); as e) {
+      <div class="alert err" role="alert"><app-icon name="triangle-alert" />{{ e }}</div>
+    } @else if (answer(); as a) {
+      <div class="adv-sum">
+        <p>
+          <bdi>{{ a.summary }}</bdi>
+        </p>
+        <span class="badge" [class.sun]="a.source === 'regles'">
+          @if (a.source === 'ia') {
+            <app-icon name="sparkles" />{{ 'advisor.byAi' | transloco: { model: a.model } }}
+          } @else {
+            {{ 'advisor.byRules' | transloco }}
+          }
+        </span>
+      </div>
+      @for (p of a.picks; track p.tutorId; let i = $index) {
+        <div class="pick" [style.animation-delay.ms]="i * 90">
+          <p class="why">
+            <span class="n">{{ i + 1 }}</span
+            ><bdi>{{ p.why }}</bdi>
+          </p>
+          <app-tutor-card [tutor]="p.tutor" [subject]="p.subjectCode" />
+        </div>
+      }
+    }
+  </div>
+</section>

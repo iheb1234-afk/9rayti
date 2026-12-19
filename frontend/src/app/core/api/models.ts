@@ -68,6 +68,20 @@ export interface TutorCard {
   nextSlot: string | null;
   freeSlotCount: number;
 }
+/** Réponse du conseiller IA : trois tuteurs au plus, chacun avec la raison du choix. */
+export interface AdvisorPick {
+  tutorId: string;
+  subjectCode: string;
+  why: string;
+  tutor: TutorCard;
+}
+export interface AdvisorAnswer {
+  /** « ia » : choisi par Gemini ; « regles » : choisi par les règles locales (sans clé, ou Gemini indisponible). */
+  source: 'ia' | 'regles';
+  model: string | null;
+  summary: string;
+  picks: AdvisorPick[];
+}
 export interface Slot {
   id: number;
   startsAt: string;

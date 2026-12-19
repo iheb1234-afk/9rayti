@@ -165,6 +165,22 @@
     "emptyT": "No tutor matches these filters",
     "emptyD": "Raise the price or change the time, or try a group exam session."
   },
+  "advisor": {
+    "title": "AI advisor",
+    "lead": "Describe what you need in one sentence: the AI picks from 9rayti’s tutors for you.",
+    "label": "What you need",
+    "placeholder": "E.g.: probability exam on Thursday, under 25 DT, in Arabic if possible",
+    "examples": "Example requests",
+    "ask": "Find my tutors",
+    "thinking": "Looking…",
+    "ex": {
+      "a": "Probability exam Thursday, max 20 DT",
+      "b": "Stuck on OSPF, exam tomorrow",
+      "c": "Double integrals, in Arabic"
+    },
+    "byAi": "Picked by AI · {{ model }}",
+    "byRules": "Picked by 9rayti’s rules"
+  },
   "tutor": {
     "title": "{{ name }} · tutor",
     "back": "Back to results",

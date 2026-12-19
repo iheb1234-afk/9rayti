@@ -1,6 +1,8 @@
 <div class="wrap">
   <h1 class="page-h">{{ 'search.title' | transloco }}</h1>
 
+  <app-advisor />
+
   <div class="res">
     <details class="card filters" [open]="!narrow">
       <summary><app-icon name="sliders-horizontal" /> {{ 'search.filters' | transloco }}</summary>

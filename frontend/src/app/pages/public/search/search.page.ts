@@ -7,6 +7,7 @@ import { ApiService, SearchFilters } from '../../../core/api/api.service';
 import { errorMessage } from '../../../core/http/error-message';
 import { LangService } from '../../../core/i18n/lang.service';
 import { Lang, TutorCard } from '../../../core/api/models';
+import { AdvisorComponent } from '../../../components/advisor/advisor.component';
 import { TutorCardComponent } from '../../../components/tutor-card/tutor-card.component';
 import { UI } from '../../../components/index';
 
@@ -15,7 +16,7 @@ type Sort = NonNullable<SearchFilters['sort']>;
 
 @Component({
   selector: 'app-search',
-  imports: [RouterLink, TranslocoPipe, TutorCardComponent, ...UI],
+  imports: [RouterLink, TranslocoPipe, AdvisorComponent, TutorCardComponent, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search.page.html',
   styleUrl: './search.page.scss',

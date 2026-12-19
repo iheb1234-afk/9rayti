@@ -165,6 +165,22 @@
     "emptyT": "Aucun tuteur pour ces critères",
     "emptyD": "Élargis le prix ou le moment, ou essaie une session d'examen en groupe."
   },
+  "advisor": {
+    "title": "Conseiller IA",
+    "lead": "Décris ton besoin en une phrase : l’IA choisit pour toi parmi les tuteurs de 9rayti.",
+    "label": "Ton besoin",
+    "placeholder": "Ex. : DS de probabilités jeudi, moins de 25 DT, en arabe si possible",
+    "examples": "Exemples de demandes",
+    "ask": "Trouver mes tuteurs",
+    "thinking": "Je cherche…",
+    "ex": {
+      "a": "DS de probas jeudi, max 20 DT",
+      "b": "Je bloque sur OSPF, examen demain",
+      "c": "Intégrales doubles, en arabe"
+    },
+    "byAi": "Choisi par l’IA · {{ model }}",
+    "byRules": "Choisi par les règles de 9rayti"
+  },
   "tutor": {
     "title": "{{ name }} · tuteur",
     "back": "Retour aux résultats",

@@ -28,6 +28,7 @@ import {
   TutorOwnProfile,
   User,
 } from '../core/api/models';
+import { AdvisorLang, adviseByRules } from './demo-advisor';
 import { maskContactInfo } from './demo-masking';
 import fixture from './fixture.json';
 
@@ -596,6 +597,25 @@ export function demoInterceptor(
           : b.score - a.score,
     );
     return ok(list);
+  }
+  if (m === 'POST' && path === '/advisor') {
+    // La démo n'a pas de clé Gemini : elle répond avec les règles de l'API, comme le serveur sans clé.
+    const need = String(body['need'] ?? '').trim();
+    const lang: AdvisorLang = body['lang'] === 'ar' || body['lang'] === 'en' ? body['lang'] : 'fr';
+    if (need.length < 5 || need.length > 500)
+      return fail(400, 'Décris ton besoin en 5 à 500 caractères');
+    const cards = validTutors().map((t) => card(t));
+    const r = adviseByRules(need, cards, db.subjects, lang);
+    return ok({
+      source: 'regles',
+      model: null,
+      summary: r.summary,
+      picks: r.picks.map((p) => {
+        const c = cards.find((x) => x.id === p.tutorId)!;
+        const price = c.subjects.find((x) => x.code === p.subjectCode)?.pricePerHourMillimes;
+        return { ...p, tutor: { ...c, pricePerHourMillimes: price ?? c.pricePerHourMillimes } };
+      }),
+    });
   }
   if (m === 'GET' && seg[0] === 'tutors' && seg[1]) {
     const t = db.tutors[seg[1]];
