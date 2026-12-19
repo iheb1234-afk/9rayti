@@ -34,12 +34,17 @@ function setDatesAside(text: string): { text: string; kept: string[] } {
   text = text.replace(DATE, (m: string, d: string, _sep: string, mo: string) =>
     +d >= 1 && +d <= 31 && +mo >= 1 && +mo <= 12 ? keep(m) : m,
   );
-  text = text.replace(SCHOOL_YEAR, (m: string, a: string, b: string) => (+b === +a + 1 ? keep(m) : m));
+  text = text.replace(SCHOOL_YEAR, (m: string, a: string, b: string) =>
+    +b === +a + 1 ? keep(m) : m,
+  );
   return { text, kept };
 }
 
 function putDatesBack(text: string, kept: string[]): string {
-  return text.replace(/\uE000([\uE100-\uEFFF])\uE001/g, (_: string, c: string) => kept[c.charCodeAt(0) - 0xe100]);
+  return text.replace(
+    /\uE000([\uE100-\uEFFF])\uE001/g,
+    (_: string, c: string) => kept[c.charCodeAt(0) - 0xe100],
+  );
 }
 
 export function maskContactInfo(input: string): { text: string; masked: boolean } {
@@ -52,6 +57,9 @@ export function maskContactInfo(input: string): { text: string; masked: boolean 
         : MASK,
     );
   }
-  text = putDatesBack(text.replace(new RegExp(`(?:${MASK}\\s*){2,}`, 'g'), `${MASK} `).trim(), aside.kept);
+  text = putDatesBack(
+    text.replace(new RegExp(`(?:${MASK}\\s*){2,}`, 'g'), `${MASK} `).trim(),
+    aside.kept,
+  );
   return { text, masked: text !== normalizeDigits(input).trim() };
 }
