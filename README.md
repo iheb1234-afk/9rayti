@@ -128,6 +128,8 @@ cd backend
 npm run db:watch          # chaque ligne ajoutée ou modifiée par le site, en couleur
 ```
 
+**Redis (facultatif) :** pour lancer plusieurs instances de l'API qui partagent la limite de requêtes et les notifications en direct, démarrer Redis (`docker compose up -d redis`, ou un Redis local) et lancer l'API avec `REDIS_URL=redis://localhost:6379`. `GET /api/health` affiche alors `"redis": "ok"`. Sans Redis, tout reste en mémoire.
+
 **Conseiller IA (facultatif) :** sans clé, il répond avec ses règles locales. Pour qu'il interroge Gemini, mettre une clé gratuite de [Google AI Studio](https://aistudio.google.com/apikey) dans `backend/.env` : `GEMINI_API_KEY=…`.
 
 **Comptes de démonstration** (mot de passe `demo1234` pour tous, aussi accessibles en un clic sur la page de connexion) :
@@ -239,12 +241,14 @@ flowchart LR
   subgraph Serveur
     B[NestJS 11<br/>DTO validés · gardes JWT par rôle<br/>tâche planifiée chaque minute<br/>notifications SSE]
     C[(PostgreSQL<br/>16 tables)]
+    R[(Redis, facultatif<br/>limite et événements<br/>partagés entre instances)]
   end
   J[Jitsi Meet]
   G[Google Gemini<br/>conseiller IA]
   A -- REST JSON + jeton JWT --> B
   B -. notifications en direct (SSE) .-> A
   B -- TypeORM, transactions, verrous --> C
+  B -. si REDIS_URL .-> R
   A -- iframe de la salle --> J
   B -- besoin + tuteurs, réponse vérifiée --> G
 ```
@@ -261,6 +265,7 @@ flowchart LR
 │   │   ├── exam-sessions/   sessions d'examen en groupe
 │   │   ├── messages/        messagerie et masquage des coordonnées
 │   │   ├── notifications/   notifications stockées + flux en direct (SSE)
+│   │   ├── redis/           Redis facultatif : limite et événements partagés entre instances
 │   │   ├── favorites/       tuteurs favoris
 │   │   ├── contact/         formulaire de contact
 │   │   ├── users/           photos de profil
@@ -356,7 +361,7 @@ Les erreurs sont renvoyées en clair, en français, et affichées telles quelles
 | **Multi-navigateurs** | Parcours Playwright exécutés en CI sur **Chromium, Firefox, WebKit (moteur de Safari)** et un **téléphone Android émulé** (`frontend/playwright.config.ts`). Les effets récents (View Transitions) ont un repli simple quand le navigateur ne les connaît pas. |
 | **Performance** | Lighthouse sur la démo compressée comme sur GitHub Pages (médiane de 3 passages) : **ordinateur 99** sur l'accueil, la recherche, les sessions et Comment ça marche, **accessibilité, bonnes pratiques et SEO à 100 sur toutes les pages** ; mobile 83 à 89 (accueil **57 → 83** depuis l'Objectif 3). L'accueil ne bouge plus pendant le chargement : CLS **0,677 → 0** sur mobile, **0,048 → 0,001** sur ordinateur ([détails](docs/performance.md)). Lazy loading de chaque page, sections de l'accueil en `@defer`, GSAP chargé au premier défilement, Angular **sans zone.js**, `OnPush` et signals partout, polices auto-hébergées, une seule langue téléchargée, mode démo séparé du site. |
 | **Qualité du code** | TypeScript strict des deux côtés, types partagés (`core/models.ts`), une responsabilité par module, DTO validés, ESLint et Prettier (API), messages de commit conventionnels. |
-| **Sécurité** | Mots de passe hachés (bcrypt), JWT signé, rôles vérifiés côté serveur, participants vérifiés pour chaque demande et chaque salle, validation stricte des entrées, CORS limité au front, en-têtes de sécurité HTTP (helmet), connexion et inscription limitées à 10 essais par minute et par adresse. Détail : [docs/architecture.md](docs/architecture.md#5-sécurité). |
+| **Sécurité** | Mots de passe hachés (bcrypt), JWT signé, rôles vérifiés côté serveur, participants vérifiés pour chaque demande et chaque salle, validation stricte des entrées, CORS limité au front, en-têtes de sécurité HTTP (helmet), connexion et inscription limitées à 10 essais par minute et par adresse, compteur partagé dans Redis quand plusieurs instances tournent. Détail : [docs/architecture.md](docs/architecture.md#5-sécurité). |
 
 ---
 
@@ -393,7 +398,7 @@ Ce qui est volontairement **simulé** dans ce prototype, et ce qu'il faudrait po
 - **Pièce jointe** : seul le nom du fichier est enregistré → stockage d'objets (S3 ou équivalent) avec antivirus.
 - **Vérification des tuteurs** : validée à la main par l'admin, relevé non stocké → téléversement temporaire du relevé, puis suppression.
 - **Visio** : serveur public `meet.jit.si` (il peut demander à l'organisateur de se connecter) → instance Jitsi propre à 9rayti avec jetons JWT, enregistrement du replay automatique.
-- **Notifications** : en direct dans le site et dans le navigateur → ajouter l'e-mail et le SMS.
+- **Notifications** : en direct dans le site et dans le navigateur, partagées entre plusieurs instances de l'API par Redis → ajouter l'e-mail et le SMS.
 - **Pré-rendu** (Angular SSR en mode statique) : envoyer le HTML du premier écran déjà prêt, pour passer le LCP mobile d'environ 3,5 s sous 2 s ([mesures](docs/performance.md)).
 
 ---

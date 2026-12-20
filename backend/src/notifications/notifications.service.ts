@@ -1,27 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Observable, Subject, filter, interval, map, merge } from 'rxjs';
+import { Observable, filter, interval, map, merge } from 'rxjs';
 import { EntityManager, IsNull, Repository } from 'typeorm';
 import { User } from '../users/user.entity';
+import { LiveBus, LiveEvent } from '../redis/live-bus';
 import { Notification, NotificationType } from './notification.entity';
 
-/** Événement poussé en temps réel au navigateur (Server-Sent Events). */
-export interface LiveEvent {
-  userId: string;
-  type: 'notification' | 'message' | 'ping';
-  data: unknown;
-}
+export type { LiveEvent } from '../redis/live-bus';
 
 /**
- * Notifications enregistrées en base (pour l'historique) et poussées en direct aux
- * navigateurs ouverts. Le flux est en mémoire : suffisant pour une instance ; avec
- * plusieurs serveurs, on passerait par Redis (pub/sub).
+ * Notifications enregistrées en base (pour l'historique) et poussées en direct aux navigateurs
+ * ouverts (Server-Sent Events). Le bus est en mémoire pour une instance, et passe par Redis
+ * (pub/sub) quand REDIS_URL est défini : plusieurs instances de l'API partagent alors les événements.
  */
 @Injectable()
 export class NotificationsService {
-  private readonly bus = new Subject<LiveEvent>();
-
-  constructor(@InjectRepository(Notification) private readonly notifications: Repository<Notification>) {}
+  constructor(
+    @InjectRepository(Notification) private readonly notifications: Repository<Notification>,
+    private readonly live: LiveBus,
+  ) {}
 
   view(n: Notification) {
     return { id: n.id, type: n.type, params: n.params, link: n.link, readAt: n.readAt, createdAt: n.createdAt };
@@ -37,7 +34,7 @@ export class NotificationsService {
   ) {
     const repo = (m ?? this.notifications.manager).getRepository(Notification);
     const saved = await repo.save(repo.create({ user: { id: userId }, type, params, link }));
-    this.bus.next({ userId, type: 'notification', data: this.view(saved) });
+    this.live.publish({ userId, type: 'notification', data: this.view(saved) });
     return saved;
   }
 
@@ -56,7 +53,7 @@ export class NotificationsService {
 
   /** Pousse un événement sans le stocker (ex. un nouveau message dans une conversation ouverte). */
   push(userId: string, type: LiveEvent['type'], data: unknown) {
-    this.bus.next({ userId, type, data });
+    this.live.publish({ userId, type, data });
   }
 
   async list(userId: string) {
@@ -78,7 +75,7 @@ export class NotificationsService {
   /** Flux d'un utilisateur, avec un « ping » toutes les 25 s pour garder la connexion ouverte. */
   stream(userId: string): Observable<{ type: string; data: unknown }> {
     return merge(
-      this.bus.pipe(filter((e) => e.userId === userId)),
+      this.live.events$.pipe(filter((e) => e.userId === userId)),
       interval(25_000).pipe(map(() => ({ userId, type: 'ping' as const, data: Date.now() }))),
     ).pipe(map((e) => ({ type: e.type, data: e.data })));
   }

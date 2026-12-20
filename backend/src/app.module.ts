@@ -1,8 +1,11 @@
+import { REDIS, RedisModule } from './redis/redis.module';
+import { RedisThrottlerStorage } from './redis/redis-throttler.storage';
 import { AdvisorModule } from './advisor/advisor.module';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
+import type Redis from 'ioredis';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
@@ -45,9 +48,15 @@ import { UsersController } from './users/users.controller';
     }),
     ScheduleModule.forRoot(),
     // Limite de requêtes par adresse IP, appliquée à la connexion et à l'inscription (auth.controller.ts).
-    ThrottlerModule.forRoot({
-      throttlers: [{ ttl: 60_000, limit: Number(process.env.AUTH_RATE_LIMIT ?? 10) }],
-      errorMessage: 'Trop de tentatives. Réessaie dans une minute.',
+    // Compteur en mémoire, ou dans Redis si REDIS_URL est défini (partagé entre les instances de l'API).
+    RedisModule,
+    ThrottlerModule.forRootAsync({
+      inject: [REDIS],
+      useFactory: (redis: Redis | null) => ({
+        throttlers: [{ ttl: 60_000, limit: Number(process.env.AUTH_RATE_LIMIT ?? 10) }],
+        errorMessage: 'Trop de tentatives. Réessaie dans une minute.',
+        storage: redis ? new RedisThrottlerStorage(redis) : undefined,
+      }),
     }),
     TypeOrmModule.forFeature([User, Subject, ProfilePhoto]),
     NotificationsModule,

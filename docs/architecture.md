@@ -14,18 +14,24 @@ flowchart LR
     T["Tâche planifiée<br/>chaque minute : délais de 12 h et de 24 h"]
   end
   P[("PostgreSQL 16<br/>16 tables, schéma par migrations")]
+  R[("Redis (facultatif)<br/>limite de requêtes et événements<br/>partagés entre instances")]
+  G["Google Gemini<br/>conseiller IA"]
   J["Jitsi Meet<br/>visio de la salle de cours"]
 
   A -- "REST JSON + jeton JWT" --> B
   B -. "Server-Sent Events : notifications en direct" .-> A
   B -- "TypeORM : transactions et verrous" --> P
   T --> P
+  B -. "si REDIS_URL : compteurs + pub/sub" .-> R
+  B -- "besoin + tuteurs de la base, réponse vérifiée" --> G
   A -- "iframe de la salle" --> J
 ```
 
 - **Interface** (`frontend/`) : composants autonomes, état en signals, sans zone.js. Chaque page est chargée seulement quand on l'ouvre. Les gardes de route vérifient le rôle avant d'ouvrir un espace.
 - **API** (`backend/`) : un module NestJS par domaine (comptes, catalogue, demandes, crédits, sessions d'examen, messages, notifications, administration, contact). Les DTO refusent tout champ inconnu ; le serveur revérifie toujours le rôle et la participation à une demande.
 - **Base** : 16 tables aux noms français. Le schéma vient des migrations versionnées de `backend/src/database/migrations`, exécutées au démarrage de l'API ; la CI vérifie qu'elles correspondent aux entités.
+- **Redis, facultatif** : avec `REDIS_URL`, plusieurs instances de l'API (derrière un répartiteur de charge) partagent le compteur de la limite de requêtes (script Lua atomique, `backend/src/redis/redis-throttler.storage.ts`) et les événements en direct (pub/sub, `backend/src/redis/live-bus.ts`) : une notification créée par l'instance A arrive dans le flux SSE ouvert sur l'instance B. Sans `REDIS_URL`, tout reste en mémoire. Un test de bout en bout lance deux instances sur le même Redis pour le vérifier.
+- **Conseiller IA** : l'API envoie à Gemini le besoin de l'étudiant et les tuteurs validés, impose une réponse JSON par schéma, puis la vérifie (tuteurs et matières qui existent, trois au plus) ; sans clé ou sans réponse, des règles locales répondent.
 - **Démo en ligne** : GitHub Pages ne sert que des fichiers. Le build démo remplace l'API par un intercepteur HTTP et un serveur en mémoire qui appliquent les mêmes règles.
 
 ## 2. Une réservation, de l'écran à la base
