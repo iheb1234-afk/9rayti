@@ -164,6 +164,9 @@
   padding: 5px 12px;
   font-size: 13px;
 }
+.ph-chip {
+  opacity: 0.45;
+}
 .duo {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -204,6 +207,7 @@
   align-items: center;
   gap: 12px;
   margin-top: 22px;
+  min-height: 38px; // hauteur des avatars (34 px + bordure), réservée avant l'arrivée des avis
   animation: rise 0.7s 0.85s var(--ease-out) both;
 }
 .faces {
