@@ -19,6 +19,7 @@ import { Observable } from 'rxjs';
 import type { AuthUser } from '../common/roles';
 import { AuthGuard, CurrentUser } from '../common/roles';
 import { Notification } from './notification.entity';
+import { LiveBus } from '../redis/live-bus';
 import { NotificationsService } from './notifications.service';
 
 @ApiTags('Notifications')
@@ -73,7 +74,7 @@ export class NotificationsController {
 @Module({
   imports: [TypeOrmModule.forFeature([Notification])],
   controllers: [NotificationsController],
-  providers: [NotificationsService],
+  providers: [NotificationsService, LiveBus],
   exports: [NotificationsService],
 })
 export class NotificationsModule {}
