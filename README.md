@@ -19,8 +19,56 @@ Groupe 9rayti : Iheb Attia.
 
 ---
 
+## Pour l'évaluation
+
+> **En 5 minutes, sans rien installer :** ouvrir la [démo en ligne](https://iheb1234-afk.github.io/9rayti/), cliquer « Étudiante » sur la page de connexion et réserver un cours, puis se reconnecter en « Tutrice » pour l'accepter.
+> **Avec la vraie base :** lancer le projet ([section 1](#1-lancer-le-projet)), puis `npm run db:watch` dans un quatrième terminal : chaque ligne que le site écrit dans PostgreSQL s'affiche pendant qu'on clique.
+
+| Livrable demandé | Où le trouver |
+|---|---|
+| **Code source** (front et back) | `frontend/` (Angular 20) et `backend/` (NestJS 11, PostgreSQL 16). Vérifié à chaque push par GitHub Actions : ESLint, Prettier, **524 tests automatisés** et 10 parcours Playwright sur 4 navigateurs. |
+| **Vidéo** front ↔ back ↔ base | [La vidéo (4 min)](https://iheb1234-afk.github.io/9rayti/video/) : chaque requête HTTP, le SQL envoyé à PostgreSQL et la ligne écrite, avec des chapitres cliquables. |
+| **Présentation** | Envoyée avec le livrable (PowerPoint et PDF) ; projet, fonctionnalités, technologies, difficultés et solutions, compétences. |
+
+### Voir la base évoluer en direct
+
+Une seule commande, sans phpMyAdmin ni autre outil : elle relit la base chaque seconde et met en **vert** chaque ligne ajoutée, en **jaune** chaque valeur modifiée (ancienne → nouvelle valeur), avec un journal des changements.
+
+```bash
+cd backend
+npm run db:watch          # base et API lancées (section 1) ; Ctrl+C pour quitter
+```
+
+<p align="center"><img src="docs/captures/objectif4/db-watch.png" width="760" alt="npm run db:watch pendant une réservation : demande acceptée, heure réservée, paiement en crédits, message masqué et notifications"></p>
+
+| Dans le site | Ce qui s'écrit dans PostgreSQL |
+|---|---|
+| Omar (`omar@9rayti.tn`) recharge 50 DT de crédits | `mouvement_credit` : recharge +50 DT, solde 50 DT |
+| Omar réserve Sarra en Probabilités et paie en crédits | `demande` : nouvelle ligne `en_attente` · `creneau` : réservée non → oui · `mouvement_credit` : paiement −23 DT (20 DT + 3 DT de frais) · `notification` : `demande_recue` pour Sarra |
+| Sarra (`sarra@9rayti.tn`) accepte | `demande` : `en_attente` → `acceptee` · `notification` : `demande_acceptee` pour Omar |
+| Omar écrit « Mon numéro : 22 345 678 » | `message` : texte enregistré « Mon numéro : ••• », masqué = oui : le numéro n'arrive jamais dans la base |
+| Un autre étudiant tente la même heure | rien n'est écrit : réponse 409, grâce à la transaction et au verrou sur l'heure |
+
+Pour voir en plus chaque requête SQL envoyée : `DB_LOGGING=true npm run start:dev` (journal de l'API).
+
+### Où regarder dans le code
+
+| Point fort | Fichier |
+|---|---|
+| Réservation sans double réservation (transaction, `SELECT … FOR UPDATE`) | `backend/src/requests/requests.service.ts` |
+| États d'une demande, en fonctions pures testées à part | `backend/src/requests/request-state.ts` |
+| Masquage des coordonnées (57 cas de contournement testés) | `backend/src/messages/contact-masking.ts` |
+| Notifications en direct (Server-Sent Events) | `backend/src/notifications/notifications.service.ts` |
+| Conseiller IA : Gemini, réponse vérifiée, règles de secours | `backend/src/advisor/` |
+| Droits par rôle : 25 routes appelées en anonyme, étudiant, tuteur et admin | `backend/src/common/roles.ts`, `backend/test/acces.e2e-spec.ts` |
+| Schéma de la base : 16 tables, migrations versionnées | `backend/src/database/migrations/` |
+| Front : pages, API typée, démo sans serveur | `frontend/src/app/pages/`, `frontend/src/app/core/api/`, `frontend/src/app/demo/` |
+
+---
+
 ## Sommaire
 
+0. [**Pour l'évaluation**](#pour-lévaluation) : livrables, base en direct, où regarder dans le code
 1. [Lancer le projet](#1-lancer-le-projet)
 2. [Choix des frameworks](#2-choix-des-frameworks)
 3. [Fonctionnalités développées](#3-fonctionnalités-développées) — et [ce qu'apporte l'Objectif 4](#objectif-4--ce-qui-a-changé)
@@ -73,6 +121,15 @@ npm install
 npm start                 # puis ouvrir http://localhost:4200
 ```
 
+**Terminal 4 (facultatif) — la base en direct**
+
+```bash
+cd backend
+npm run db:watch          # chaque ligne ajoutée ou modifiée par le site, en couleur
+```
+
+**Conseiller IA (facultatif) :** sans clé, il répond avec ses règles locales. Pour qu'il interroge Gemini, mettre une clé gratuite de [Google AI Studio](https://aistudio.google.com/apikey) dans `backend/.env` : `GEMINI_API_KEY=…`.
+
 **Comptes de démonstration** (mot de passe `demo1234` pour tous, aussi accessibles en un clic sur la page de connexion) :
 
 | Rôle | E-mail | Pour voir |
@@ -122,6 +179,7 @@ Versions : Angular 20.3, NestJS 11, TypeORM 0.3, PostgreSQL 16+, TypeScript 5.9.
 | | |
 |---|---|
 | **Pages ajoutées** | Comment ça marche (parcours étudiant / tuteur avec téléphone animé), Devenir tuteur (simulateur de gains), À propos, Contact (formulaire enregistré, traité par l'admin), CGU (sommaire qui suit la lecture), détail d'une session d'examen, Messages, Notifications, Mon profil, 404 animée. |
+| **Conseiller IA** | En haut de la recherche, l'étudiant décrit son besoin en une phrase (« DS de probas jeudi, moins de 25 DT, en arabe si possible ») : **Gemini** choisit trois tuteurs **dans la base** et explique chaque choix (note, avis, prix, prochaine heure libre). La réponse est vérifiée par l'API (tuteurs et matières qui existent vraiment) ; sans clé, ou si Gemini ne répond pas, des règles locales en français, arabe et anglais prennent le relais. |
 | **Fonctionnalités** | Messagerie étudiant ↔ tuteur avec **coordonnées masquées** (numéros, e-mails, liens, réseaux, chiffres arabes), **notifications en direct** (Server-Sent Events) et du navigateur, **favoris**, **recherche rapide Ctrl K**, **partage du profil** (lien, WhatsApp, QR code), photo de profil, compte rendu du tuteur en fin de cours, sessions d'examen créées par le tuteur, **revenus** sur 12 semaines, administration complète (signalements à trancher, cours et paiements paginés, matières, messages de contact). |
 | **Composants réutilisables** | 20 composants (`components/`), 5 directives d'animation (`directives/`), 4 pipes, services par domaine (`core/`) ; une page = un dossier `.ts` / `.html` / `.scss`. |
 | **Animations** | Porte de Sidi Bou Saïd qui s'ouvre (CSS), pétales de bougainvillier, parallaxe des cartes, titres lettre par lettre et effets au défilement (GSAP, chargé seulement au premier défilement), démo du masquage des numéros, transitions entre pages et avatar qui « voyage » de la carte au profil (View Transitions), changement de thème en cercle, confettis à la réservation, boutons magnétiques, cartes en relief. Tout respecte `prefers-reduced-motion`. |
@@ -133,6 +191,7 @@ Versions : Angular 20.3, NestJS 11, TypeORM 0.3, PostgreSQL 16+, TypeScript 5.9.
 
 ### Visiteur
 - **Accueil** : recherche par matière, sessions d'examen à venir (données réelles), engagements de la plateforme.
+- **Conseiller IA** : une phrase libre, trois tuteurs choisis par Gemini avec la raison de chaque choix.
 - **Recherche des tuteurs** : filtres matière, prix maximum, note minimum, disponibilité (ce soir, cette semaine, week-end), langue du cours ; tri pertinence / prix / note. Les filtres vivent **dans l'URL** (une recherche se partage et survit au rechargement).
 - **Profil du tuteur** : note (affichée à partir de 5 avis, sinon badge « Nouveau »), heures données, taux de réponse, langues, matières et prix, avis des étudiants, heures libres.
 - **Sessions d'examen en groupe** : places prises / minimum / maximum, prix par place.
@@ -182,10 +241,12 @@ flowchart LR
     C[(PostgreSQL<br/>16 tables)]
   end
   J[Jitsi Meet]
+  G[Google Gemini<br/>conseiller IA]
   A -- REST JSON + jeton JWT --> B
   B -. notifications en direct (SSE) .-> A
   B -- TypeORM, transactions, verrous --> C
   A -- iframe de la salle --> J
+  B -- besoin + tuteurs, réponse vérifiée --> G
 ```
 
 ```
@@ -194,6 +255,7 @@ flowchart LR
 │   ├── src/
 │   │   ├── auth/            inscription, connexion, profil (JWT)
 │   │   ├── catalog/         matières, tuteurs, recherche, heures libres, tarifs
+│   │   ├── advisor/         conseiller IA (Gemini, réponse vérifiée, règles de secours)
 │   │   ├── requests/        demandes de cours, machine à états, salle, avis
 │   │   ├── credits/         crédits 9rayti (solde = somme des mouvements)
 │   │   ├── exam-sessions/   sessions d'examen en groupe
@@ -206,6 +268,7 @@ flowchart LR
 │   │   ├── seed/            données de démonstration
 │   │   ├── database/        migrations du schéma et source de données de la CLI TypeORM
 │   │   ├── common/          rôles, gardes, argent (millimes)
+│   │   ├── devtools/        npm run db:watch : la base en direct dans un terminal
 │   │   ├── app.setup.ts     réglages communs : préfixe, helmet, CORS, validation
 │   │   └── main.ts          démarrage et documentation Swagger
 │   ├── test/                tests e2e
@@ -269,6 +332,7 @@ Préfixe `/api`, JSON, jeton `Authorization: Bearer …`. Documentation interact
 |---|---|
 | Comptes | `POST /auth/register` · `POST /auth/login` · `GET /auth/me` · `PATCH /auth/me/lang` |
 | Catalogue | `GET /subjects` · `GET /tutors?subject=&maxPrice=&minRating=&lang=&when=&sort=` · `GET /tutors/:id` |
+| Conseiller IA | `POST /advisor` `{ need, lang }` → trois tuteurs avec la raison de chaque choix (8 demandes par minute) |
 | Demandes (étudiant) | `POST /requests` · `GET /requests/mine` · `POST /requests/:id/cancel` · `/report` · `/review` |
 | Demandes (tuteur) | `GET /tutor/requests` · `GET /tutor/dashboard` · `POST /requests/:id/accept` · `/refuse` · `/tutor-cancel` · `/complete` |
 | Espace tuteur | `GET/POST /tutor/slots` · `DELETE /tutor/slots/:id` · `GET/PUT /tutor/rates` |
