@@ -1,0 +1,46 @@
+{
+  "tests": {
+    "total": 565,
+    "front": 152,
+    "apiUnit": 349,
+    "apiE2e": 64,
+    "playwright": 10,
+    "navigateurs": 4
+  },
+  "lighthouse": {
+    "ordinateur": 99,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "mobileMin": 83,
+    "mobileMax": 89
+  },
+  "a11y": {
+    "vues": 26,
+    "violations": 0
+  },
+  "responsive": {
+    "pages": 23,
+    "largeurs": 5
+  },
+  "i18n": {
+    "cles": 780,
+    "langues": 3
+  },
+  "code": {
+    "pages": 20,
+    "composants": 21,
+    "routes": 69,
+    "tables": 16
+  },
+  "git": {
+    "issues": 20,
+    "prs": 22,
+    "commits": 100
+  },
+  "liens": {
+    "demo": "https://iheb1234-afk.github.io/9rayti/",
+    "video": "https://iheb1234-afk.github.io/9rayti/video/",
+    "code": "https://github.com/iheb1234-afk/9rayti"
+  }
+}

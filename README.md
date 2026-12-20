@@ -9,6 +9,7 @@ Groupe 9rayti : Iheb Attia.
 |---|---|
 | **Démo en ligne** (sans installation, données simulées dans le navigateur) | https://iheb1234-afk.github.io/9rayti/ |
 | **Vidéo de démonstration** (4 min, commentée en voix off) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
+| **Présentation dynamique** (24 diapositives, démos en direct) | https://iheb1234-afk.github.io/9rayti/presentation/ |
 | **Code** | https://github.com/iheb1234-afk/9rayti · archive du code sans les vidéos : bouton « Code », puis « Download ZIP » |
 | **Suivi des tâches** | [Issues](https://github.com/iheb1234-afk/9rayti/issues?q=is%3Aissue), jalons [« Objectif 3 »](https://github.com/iheb1234-afk/9rayti/milestone/1) et [« Objectif 4 »](https://github.com/iheb1234-afk/9rayti/milestone/2) |
 | **Vidéo des animations** (42 s) | [docs/9rayti-animations.mp4](docs/9rayti-animations.mp4) |
@@ -28,7 +29,7 @@ Groupe 9rayti : Iheb Attia.
 |---|---|
 | **Code source** (front et back) | `frontend/` (Angular 20) et `backend/` (NestJS 11, PostgreSQL 16). Vérifié à chaque push par GitHub Actions : ESLint, Prettier, **524 tests automatisés** et 10 parcours Playwright sur 4 navigateurs. |
 | **Vidéo** front ↔ back ↔ base | [La vidéo (4 min)](https://iheb1234-afk.github.io/9rayti/video/) : chaque requête HTTP, le SQL envoyé à PostgreSQL et la ligne écrite, avec des chapitres cliquables. |
-| **Présentation** | Envoyée avec le livrable (PowerPoint et PDF) ; projet, fonctionnalités, technologies, difficultés et solutions, compétences. |
+| **Présentation** | [La présentation dynamique](https://iheb1234-afk.github.io/9rayti/presentation/) (24 diapositives, 7 démonstrations en direct qui exécutent le code du serveur ; aussi en un seul fichier hors ligne : [docs/presentation/index.html](docs/presentation/index.html)), et la version PowerPoint / PDF envoyée avec le livrable. Projet, fonctionnalités, technologies, difficultés et solutions, compétences. |
 
 ### Voir la base évoluer en direct
 
@@ -291,6 +292,7 @@ flowchart LR
 │   └── public/i18n/         fr.json · ar.json · en.json (768 clés chacun)
 ├── docs/                    architecture, performance, accessibilité, recherche, captures, vidéo
 ├── tools/video/             tournage de la vidéo de démonstration (Playwright, scène, voix, sons, montage)
+├── tools/presentation/      présentation dynamique (build.mjs compile le code du serveur dans les démos)
 └── .github/workflows/       CI (tests) et déploiement de la démo
 ```
 
