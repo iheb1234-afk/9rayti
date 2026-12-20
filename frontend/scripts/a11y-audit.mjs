@@ -39,6 +39,21 @@ const pages = [
   ['Contact', '/contact', null, 'fr'],
   ['Conditions d’utilisation', '/cgu', null, 'fr'],
   ['Recherche', '/recherche?matiere=probabilites', null, 'fr'],
+  [
+    'Recherche : réponse du conseiller IA',
+    '/recherche',
+    null,
+    'fr',
+    'light',
+    async (p) => {
+      await p.fill(
+        'app-advisor textarea',
+        'DS de probabilités jeudi, moins de 25 DT, en arabe si possible',
+      );
+      await p.click('app-advisor button[type=submit]');
+      await p.waitForSelector('app-advisor .adv-sum', { timeout: 30_000 });
+    },
+  ],
   ['Profil tuteur', `/tuteurs/${tutors[0].id}`, 'yasmine@9rayti.tn', 'fr'],
   ['Connexion', '/connexion', null, 'fr'],
   ['Inscription tuteur', '/inscription?role=tuteur', null, 'fr'],
@@ -59,7 +74,7 @@ const pages = [
 const browser = await chromium.launch();
 const rows = [];
 let total = 0;
-for (const [name, url, who, lang, theme = 'light'] of pages) {
+for (const [name, url, who, lang, theme = 'light', action] of pages) {
   // Mouvements réduits : le contenu s'affiche sans attendre la fin des animations.
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 900 },
@@ -76,6 +91,7 @@ for (const [name, url, who, lang, theme = 'light'] of pages) {
   );
   const p = await ctx.newPage();
   await p.goto(WEB + url, { waitUntil: 'networkidle' });
+  if (action) await action(p); // état à auditer après une action (réponse du conseiller…)
   await p.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 500) {
       scrollTo(0, y);
