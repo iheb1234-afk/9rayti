@@ -43,16 +43,19 @@
           <button class="btn" type="submit">{{ 'home.go' | transloco }}</button>
         </div>
       </form>
-      @if (popular().length) {
-        <div class="popular small">
-          <span class="muted">{{ 'home.popular' | transloco }}</span>
-          @for (s of popular(); track s.code) {
-            <a class="chip" routerLink="/recherche" [queryParams]="{ matiere: s.code }">{{
-              s | subject
-            }}</a>
+      <!-- Toujours affichée : tant que les matières chargent, des puces vides gardent la place (pas de décalage). -->
+      <div class="popular small">
+        <span class="muted">{{ 'home.popular' | transloco }}</span>
+        @for (s of popular(); track s.code) {
+          <a class="chip" routerLink="/recherche" [queryParams]="{ matiere: s.code }">{{
+            s | subject
+          }}</a>
+        } @empty {
+          @for (w of [96, 90, 84, 118]; track $index) {
+            <span class="chip ph-chip" aria-hidden="true" [style.width.px]="w">&nbsp;</span>
           }
-        </div>
-      }
+        }
+      </div>
 
       <div class="duo">
         <a class="btn big" routerLink="/recherche" appMagnetic
