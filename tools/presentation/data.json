@@ -1,0 +1,223 @@
+{
+ "source": "GET /api/tutors et /api/subjects sur les données de démonstration",
+ "tutors": [
+  {
+   "id": "f92d8f6b-47cd-4fe9-a8ee-b8ab154aabc4",
+   "firstName": "Sarra",
+   "lastInitial": "B.",
+   "school": "SUP’COM",
+   "year": "3e année",
+   "languages": [
+    "fr",
+    "ar"
+   ],
+   "rating": 4.9,
+   "ratingCount": 12,
+   "responseRate": 100,
+   "hoursTaught": 42,
+   "score": 6.614249466836073,
+   "isNew": false,
+   "subjects": [
+    {
+     "code": "analyse-2",
+     "nameFr": "Analyse 2",
+     "nameAr": "التحليل 2",
+     "nameEn": "Calculus 2",
+     "pricePerHourMillimes": 18000
+    },
+    {
+     "code": "probabilites",
+     "nameFr": "Probabilités",
+     "nameAr": "الاحتمالات",
+     "nameEn": "Probability",
+     "pricePerHourMillimes": 20000
+    },
+    {
+     "code": "statistique",
+     "nameFr": "Statistique",
+     "nameAr": "الإحصاء",
+     "nameEn": "Statistics",
+     "pricePerHourMillimes": 20000
+    }
+   ],
+   "nextSlotInHours": 39
+  },
+  {
+   "id": "f7e46d5c-7a76-47a3-ba63-d2f779f52b4f",
+   "firstName": "Youssef",
+   "lastInitial": "M.",
+   "school": "ENIT",
+   "year": "Master",
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "rating": 4.7,
+   "ratingCount": 31,
+   "responseRate": 91,
+   "hoursTaught": 80,
+   "score": 6.481010143608552,
+   "isNew": false,
+   "subjects": [
+    {
+     "code": "probabilites",
+     "nameFr": "Probabilités",
+     "nameAr": "الاحتمالات",
+     "nameEn": "Probability",
+     "pricePerHourMillimes": 25000
+    },
+    {
+     "code": "reseaux",
+     "nameFr": "Réseaux informatiques",
+     "nameAr": "الشبكات المعلوماتية",
+     "nameEn": "Computer networks",
+     "pricePerHourMillimes": 25000
+    },
+    {
+     "code": "transmissions",
+     "nameFr": "Transmissions numériques",
+     "nameAr": "الإرسال الرقمي",
+     "nameEn": "Digital transmissions",
+     "pricePerHourMillimes": 28000
+    }
+   ],
+   "nextSlotInHours": 31
+  },
+  {
+   "id": "d4fb9e65-bc37-4c68-99df-732ecd90deed",
+   "firstName": "Amira",
+   "lastInitial": "K.",
+   "school": "INSAT",
+   "year": "4e année",
+   "languages": [
+    "fr",
+    "ar"
+   ],
+   "rating": null,
+   "ratingCount": 2,
+   "responseRate": 100,
+   "hoursTaught": 3,
+   "score": 6.0790864264034195,
+   "isNew": true,
+   "subjects": [
+    {
+     "code": "probabilites",
+     "nameFr": "Probabilités",
+     "nameAr": "الاحتمالات",
+     "nameEn": "Probability",
+     "pricePerHourMillimes": 15000
+    },
+    {
+     "code": "analyse-2",
+     "nameFr": "Analyse 2",
+     "nameAr": "التحليل 2",
+     "nameEn": "Calculus 2",
+     "pricePerHourMillimes": 15000
+    },
+    {
+     "code": "algebre",
+     "nameFr": "Algèbre linéaire",
+     "nameAr": "الجبر الخطي",
+     "nameEn": "Linear algebra",
+     "pricePerHourMillimes": 15000
+    }
+   ],
+   "nextSlotInHours": 35
+  },
+  {
+   "id": "18d5fef0-1c42-4a8b-a19a-11238d1633c4",
+   "firstName": "Mehdi",
+   "lastInitial": "T.",
+   "school": "SUP’COM",
+   "year": "3e année",
+   "languages": [
+    "fr"
+   ],
+   "rating": 4.6,
+   "ratingCount": 9,
+   "responseRate": 83,
+   "hoursTaught": 15,
+   "score": 5.97460142423541,
+   "isNew": false,
+   "subjects": [
+    {
+     "code": "signal",
+     "nameFr": "Traitement du signal",
+     "nameAr": "معالجة الإشارة",
+     "nameEn": "Signal processing",
+     "pricePerHourMillimes": 22000
+    },
+    {
+     "code": "transmissions",
+     "nameFr": "Transmissions numériques",
+     "nameAr": "الإرسال الرقمي",
+     "nameEn": "Digital transmissions",
+     "pricePerHourMillimes": 22000
+    }
+   ],
+   "nextSlotInHours": 36
+  }
+ ],
+ "subjects": [
+  {
+   "code": "algebre",
+   "nameFr": "Algèbre linéaire",
+   "nameAr": "الجبر الخطي",
+   "nameEn": "Linear algebra"
+  },
+  {
+   "code": "analyse-2",
+   "nameFr": "Analyse 2",
+   "nameAr": "التحليل 2",
+   "nameEn": "Calculus 2"
+  },
+  {
+   "code": "bases-de-donnees",
+   "nameFr": "Bases de données",
+   "nameAr": "قواعد البيانات",
+   "nameEn": "Databases"
+  },
+  {
+   "code": "probabilites",
+   "nameFr": "Probabilités",
+   "nameAr": "الاحتمالات",
+   "nameEn": "Probability"
+  },
+  {
+   "code": "programmation-c",
+   "nameFr": "Programmation C",
+   "nameAr": "البرمجة بلغة C",
+   "nameEn": "C programming"
+  },
+  {
+   "code": "reseaux",
+   "nameFr": "Réseaux informatiques",
+   "nameAr": "الشبكات المعلوماتية",
+   "nameEn": "Computer networks"
+  },
+  {
+   "code": "statistique",
+   "nameFr": "Statistique",
+   "nameAr": "الإحصاء",
+   "nameEn": "Statistics"
+  },
+  {
+   "code": "signal",
+   "nameFr": "Traitement du signal",
+   "nameAr": "معالجة الإشارة",
+   "nameEn": "Signal processing"
+  },
+  {
+   "code": "transmissions",
+   "nameFr": "Transmissions numériques",
+   "nameAr": "الإرسال الرقمي",
+   "nameEn": "Digital transmissions"
+  },
+  {
+   "code": "electromagnetisme",
+   "nameFr": "Électromagnétisme",
+   "nameAr": "الكهرومغناطيسية",
+   "nameEn": "Electromagnetism"
+  }
+ ]
+}

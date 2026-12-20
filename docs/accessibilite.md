@@ -1,6 +1,6 @@
 # Audit d'accessibilité — axe-core 4.10.3
 
-Règles WCAG 2.1 niveaux A et AA, 2026-11-22, Chromium, 1280 × 900. Chaque page est parcourue jusqu'en bas avant l'audit (sections différées comprises).
+Règles WCAG 2.1 niveaux A et AA, 2026-12-20, Chromium, 1280 × 900. Chaque page est parcourue jusqu'en bas avant l'audit (sections différées comprises).
 
 | Page | Règles respectées | Violations |
 |---|---|---|
@@ -14,6 +14,7 @@ Règles WCAG 2.1 niveaux A et AA, 2026-11-22, Chromium, 1280 × 900. Chaque page
 | Contact | 25 | aucune |
 | Conditions d’utilisation | 24 | aucune |
 | Recherche | 26 | aucune |
+| Recherche : réponse du conseiller IA | 26 | aucune |
 | Profil tuteur | 28 | aucune |
 | Connexion | 28 | aucune |
 | Inscription tuteur | 29 | aucune |

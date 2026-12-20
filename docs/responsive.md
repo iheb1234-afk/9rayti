@@ -1,6 +1,6 @@
 # Vérification responsive : débordement horizontal
 
-2026-11-22, Chromium. Pour chaque page et chaque largeur d'écran, la page est parcourue jusqu'en bas puis on mesure si elle est plus large que la fenêtre (« ok » = aucun défilement horizontal).
+2026-12-20, Chromium. Pour chaque page et chaque largeur d'écran, la page est parcourue jusqu'en bas puis on mesure si elle est plus large que la fenêtre (« ok » = aucun défilement horizontal).
 
 | Page | 360 px | 390 px | 768 px | 1024 px | 1440 px |
 |---|---|---|---|---|---|

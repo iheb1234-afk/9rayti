@@ -36,6 +36,8 @@ jobs:
           touch .nojekyll
       - name: Page de la vidéo de démonstration (/9rayti/video/)
         run: mkdir -p dist/frontend/browser/video && cp ../docs/video/* dist/frontend/browser/video/
+      - name: Présentation dynamique (/9rayti/presentation/)
+        run: mkdir -p dist/frontend/browser/presentation && cp ../docs/presentation/index.html dist/frontend/browser/presentation/
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

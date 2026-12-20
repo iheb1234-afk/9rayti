@@ -9,6 +9,7 @@ Groupe 9rayti : Iheb Attia.
 |---|---|
 | **Démo en ligne** (sans installation, données simulées dans le navigateur) | https://iheb1234-afk.github.io/9rayti/ |
 | **Vidéo de démonstration** (4 min, commentée en voix off) : front ↔ API ↔ PostgreSQL, requête par requête | https://iheb1234-afk.github.io/9rayti/video/ |
+| **Présentation dynamique** (24 diapositives, démos en direct) | https://iheb1234-afk.github.io/9rayti/presentation/ |
 | **Code** | https://github.com/iheb1234-afk/9rayti · archive du code sans les vidéos : bouton « Code », puis « Download ZIP » |
 | **Suivi des tâches** | [Issues](https://github.com/iheb1234-afk/9rayti/issues?q=is%3Aissue), jalons [« Objectif 3 »](https://github.com/iheb1234-afk/9rayti/milestone/1) et [« Objectif 4 »](https://github.com/iheb1234-afk/9rayti/milestone/2) |
 | **Vidéo des animations** (42 s) | [docs/9rayti-animations.mp4](docs/9rayti-animations.mp4) |
@@ -26,9 +27,9 @@ Groupe 9rayti : Iheb Attia.
 
 | Livrable demandé | Où le trouver |
 |---|---|
-| **Code source** (front et back) | `frontend/` (Angular 20) et `backend/` (NestJS 11, PostgreSQL 16). Vérifié à chaque push par GitHub Actions : ESLint, Prettier, **524 tests automatisés** et 10 parcours Playwright sur 4 navigateurs. |
+| **Code source** (front et back) | `frontend/` (Angular 20) et `backend/` (NestJS 11, PostgreSQL 16). Vérifié à chaque push par GitHub Actions : ESLint, Prettier, **565 tests automatisés** et 10 parcours Playwright sur 4 navigateurs. |
 | **Vidéo** front ↔ back ↔ base | [La vidéo (4 min)](https://iheb1234-afk.github.io/9rayti/video/) : chaque requête HTTP, le SQL envoyé à PostgreSQL et la ligne écrite, avec des chapitres cliquables. |
-| **Présentation** | Envoyée avec le livrable (PowerPoint et PDF) ; projet, fonctionnalités, technologies, difficultés et solutions, compétences. |
+| **Présentation** | [La présentation dynamique](https://iheb1234-afk.github.io/9rayti/presentation/) (24 diapositives, 7 démonstrations en direct qui exécutent le code du serveur ; aussi en un seul fichier hors ligne : [docs/presentation/index.html](docs/presentation/index.html)), et la version PowerPoint / PDF envoyée avec le livrable. Projet, fonctionnalités, technologies, difficultés et solutions, compétences. |
 
 ### Voir la base évoluer en direct
 
@@ -148,9 +149,11 @@ Les dates des données de démonstration sont calculées à partir du jour du la
 **Autres commandes**
 
 ```bash
-cd backend  && npm test            # 233 tests unitaires (états, délais, argent, classement, masquage, gardes, validation)
-cd backend  && npm run test:e2e    # 49 tests de bout en bout, dont la matrice des droits (base PostgreSQL lancée)
-cd frontend && npm run test:ci     # 80 tests Angular (Chrome headless)
+cd backend  && npm test            # 349 tests unitaires (états, délais, argent, classement, masquage, conseiller, gardes, validation) ;
+                                   # les 5 du compteur Redis tournent avec REDIS_URL (en CI)
+cd backend  && npm run test:e2e    # 64 tests de bout en bout : matrice des droits, réservations simultanées, conseiller ;
+                                   # les 4 « deux instances derrière Redis » tournent avec REDIS_TEST_URL (en CI)
+cd frontend && npm run test:ci     # 152 tests Angular (Chrome headless)
 cd frontend && npm run build:demo  # build GitHub Pages (mode démo, sans serveur)
 cd frontend && npm run e2e         # 10 parcours Playwright sur le build démo (Chromium, Firefox, WebKit, mobile)
 ```
@@ -183,10 +186,10 @@ Versions : Angular 20.3, NestJS 11, TypeORM 0.3, PostgreSQL 16+, TypeScript 5.9.
 | **Pages ajoutées** | Comment ça marche (parcours étudiant / tuteur avec téléphone animé), Devenir tuteur (simulateur de gains), À propos, Contact (formulaire enregistré, traité par l'admin), CGU (sommaire qui suit la lecture), détail d'une session d'examen, Messages, Notifications, Mon profil, 404 animée. |
 | **Conseiller IA** | En haut de la recherche, l'étudiant décrit son besoin en une phrase (« DS de probas jeudi, moins de 25 DT, en arabe si possible ») : **Gemini** choisit trois tuteurs **dans la base** et explique chaque choix (note, avis, prix, prochaine heure libre). La réponse est vérifiée par l'API (tuteurs et matières qui existent vraiment) ; sans clé, ou si Gemini ne répond pas, des règles locales en français, arabe et anglais prennent le relais. |
 | **Fonctionnalités** | Messagerie étudiant ↔ tuteur avec **coordonnées masquées** (numéros, e-mails, liens, réseaux, chiffres arabes), **notifications en direct** (Server-Sent Events) et du navigateur, **favoris**, **recherche rapide Ctrl K**, **partage du profil** (lien, WhatsApp, QR code), photo de profil, compte rendu du tuteur en fin de cours, sessions d'examen créées par le tuteur, **revenus** sur 12 semaines, administration complète (signalements à trancher, cours et paiements paginés, matières, messages de contact). |
-| **Composants réutilisables** | 20 composants (`components/`), 5 directives d'animation (`directives/`), 4 pipes, services par domaine (`core/`) ; une page = un dossier `.ts` / `.html` / `.scss`. |
+| **Composants réutilisables** | 21 composants (`components/`), 5 directives d'animation (`directives/`), 4 pipes, services par domaine (`core/`) ; une page = un dossier `.ts` / `.html` / `.scss`. |
 | **Animations** | Porte de Sidi Bou Saïd qui s'ouvre (CSS), pétales de bougainvillier, parallaxe des cartes, titres lettre par lettre et effets au défilement (GSAP, chargé seulement au premier défilement), démo du masquage des numéros, transitions entre pages et avatar qui « voyage » de la carte au profil (View Transitions), changement de thème en cercle, confettis à la réservation, boutons magnétiques, cartes en relief. Tout respecte `prefers-reduced-motion`. |
 | **Performance** | Sections de l'accueil différées (`@defer`), GSAP et confettis chargés à la demande, Angular sans zone.js, une seule langue téléchargée, démo hors-ligne chargée à part. Mesures Lighthouse avant / après : [docs/performance.md](docs/performance.md). |
-| **Tests** | **362 tests automatisés** : 80 unitaires front, 233 unitaires et 49 e2e côté API, et **10 parcours Playwright** joués à chaque push sur **Chromium, Firefox, WebKit (Safari) et un téléphone**. |
+| **Tests** | **565 tests automatisés** : 152 unitaires front, 349 unitaires et 64 e2e côté API, et **10 parcours Playwright** joués à chaque push sur **Chromium, Firefox, WebKit (Safari) et un téléphone**. |
 
 <p align="center"><img src="docs/captures/objectif4/anim-porte.png" alt="La porte s'ouvre : cinq images de l'animation"></p>
 <p align="center"><img src="docs/captures/objectif4/anim-anti-fuite.png" alt="Démo anti-fuite : le numéro envoyé est masqué"></p>
@@ -281,16 +284,17 @@ flowchart LR
 ├── frontend/                application Angular
 │   ├── src/app/
 │   │   ├── core/            API typée, session, gardes, langue, thème, notifications, animations
-│   │   ├── components/      20 composants réutilisables (onglets, fenêtre modale, graphique…)
+│   │   ├── components/      21 composants réutilisables (onglets, fenêtre modale, graphique, conseiller…)
 │   │   ├── directives/      apparition, relief, bouton magnétique, compteur, titre animé
 │   │   ├── pipes/           montants, dates (heure de Tunis), matières, nombres
 │   │   ├── layout/          en-tête, pied de page, notifications à l'écran
 │   │   ├── pages/           20 pages chargées à la demande
 │   │   └── demo/            faux serveur en mémoire pour la démo GitHub Pages (chargé à part)
 │   ├── e2e/                 parcours Playwright
-│   └── public/i18n/         fr.json · ar.json · en.json (768 clés chacun)
+│   └── public/i18n/         fr.json · ar.json · en.json (780 clés chacun)
 ├── docs/                    architecture, performance, accessibilité, recherche, captures, vidéo
 ├── tools/video/             tournage de la vidéo de démonstration (Playwright, scène, voix, sons, montage)
+├── tools/presentation/      présentation dynamique (build.mjs compile le code du serveur dans les démos)
 └── .github/workflows/       CI (tests) et déploiement de la démo
 ```
 
@@ -355,8 +359,8 @@ Les erreurs sont renvoyées en clair, en français, et affichées telles quelles
 
 | Aspect | Ce qui est fait |
 |---|---|
-| **Tests** | **362 tests automatisés.** API : **233 tests unitaires** (toutes les transitions d'une demande, délais, argent en millimes, classement bayésien, 57 cas de contournement du masquage, garde d'accès, validation de chaque formulaire) + **49 tests e2e** sur une vraie base PostgreSQL (dont la **matrice des droits** : chaque route appelée en anonyme, étudiant, tuteur et admin, les en-têtes de sécurité et la limite de connexions). Front : **80 tests unitaires** (pipes, gardes, intercepteur, session, masquage de la démo identique à l'API, onglets au clavier et en arabe, détection de WebKit) et **10 parcours Playwright** (réservation, messagerie masquée, tuteur, admin, contact, arabe, thème, Ctrl K, menu mobile). Tout est lancé à chaque push par **GitHub Actions**. |
-| **Accessibilité** | Audit **axe-core** (WCAG 2.1 A et AA) sur **26 vues**, chaque page parcourue jusqu'en bas : **0 violation** ([rapport](docs/accessibilite.md), script `frontend/scripts/a11y-audit.mjs`) ; Lighthouse accessibilité 100. Lien « Aller au contenu », focus visible, onglets `tablist` pilotables au clavier (flèches inversées en arabe), dialogues natifs `<dialog>`, recherche rapide en `combobox`, notifications `aria-live`, titres animés lus en entier (`aria-label`), contrastes vérifiés en clair et en sombre, `prefers-reduced-motion` respecté par toutes les animations. Règles d'accessibilité d'angular-eslint actives. |
+| **Tests** | **565 tests automatisés.** API : **349 tests unitaires** (toutes les transitions d'une demande, délais, argent en millimes, classement bayésien, 57 cas de contournement du masquage, conseiller IA avec Gemini simulé et règles en trois langues, compteur de la limite sur un vrai Redis, base en direct, garde d'accès, validation de chaque formulaire) + **64 tests e2e** sur une vraie base PostgreSQL (dont la **matrice des droits** : chaque route appelée en anonyme, étudiant, tuteur et admin ; **dix réservations simultanées de la même heure, une seule passe** ; **deux instances de l'API derrière Redis** ; les en-têtes de sécurité et les limites). Front : **152 tests unitaires** (pipes, gardes, intercepteur, session, conseiller, masquage et règles de la démo identiques à l'API, onglets au clavier et en arabe, détection de WebKit) et **10 parcours Playwright** (réservation, messagerie masquée, tuteur, admin, contact, arabe, thème, Ctrl K, menu mobile). Tout est lancé à chaque push par **GitHub Actions**. |
+| **Accessibilité** | Audit **axe-core** (WCAG 2.1 A et AA) sur **27 vues** (dont la réponse du conseiller IA), chaque page parcourue jusqu'en bas : **0 violation** ([rapport](docs/accessibilite.md), script `frontend/scripts/a11y-audit.mjs`) ; Lighthouse accessibilité 100. Lien « Aller au contenu », focus visible, onglets `tablist` pilotables au clavier (flèches inversées en arabe), dialogues natifs `<dialog>`, recherche rapide en `combobox`, notifications `aria-live`, titres animés lus en entier (`aria-label`), contrastes vérifiés en clair et en sombre, `prefers-reduced-motion` respecté par toutes les animations. Règles d'accessibilité d'angular-eslint actives. |
 | **Responsive** | Du téléphone (360 px) au grand écran : menu plein écran animé, en-tête qui se replie selon la place, grilles qui passent en une colonne, onglets qui défilent, propriétés CSS logiques pour l'arabe. Vérifié par un script : **23 pages × 5 largeurs (360 à 1440 px), aucun débordement horizontal** ([rapport](docs/responsive.md), script `frontend/scripts/responsive-check.mjs`). |
 | **Multi-navigateurs** | Parcours Playwright exécutés en CI sur **Chromium, Firefox, WebKit (moteur de Safari)** et un **téléphone Android émulé** (`frontend/playwright.config.ts`). Les effets récents (View Transitions) ont un repli simple quand le navigateur ne les connaît pas. |
 | **Performance** | Lighthouse sur la démo compressée comme sur GitHub Pages (médiane de 3 passages) : **ordinateur 99** sur l'accueil, la recherche, les sessions et Comment ça marche, **accessibilité, bonnes pratiques et SEO à 100 sur toutes les pages** ; mobile 83 à 89 (accueil **57 → 83** depuis l'Objectif 3). L'accueil ne bouge plus pendant le chargement : CLS **0,677 → 0** sur mobile, **0,048 → 0,001** sur ordinateur ([détails](docs/performance.md)). Lazy loading de chaque page, sections de l'accueil en `@defer`, GSAP chargé au premier défilement, Angular **sans zone.js**, `OnPush` et signals partout, polices auto-hébergées, une seule langue téléchargée, mode démo séparé du site. |
