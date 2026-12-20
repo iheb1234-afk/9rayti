@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 import {
   AdminOverview,
   AdminSubject,
+  AdvisorAnswer,
   ChatMessage,
   Classroom,
   ContactMessage,
@@ -134,6 +135,10 @@ export class ApiService {
   }
   tutor(id: string) {
     return this.http.get<TutorDetail>(`${this.base}/tutors/${id}`);
+  }
+  /** Conseiller IA : un besoin écrit librement, trois tuteurs choisis dans la base. */
+  advisor(need: string, lang: Lang) {
+    return this.http.post<AdvisorAnswer>(`${this.base}/advisor`, { need, lang });
   }
   stats() {
     return this.http.get<PlatformStats>(`${this.base}/stats`);
